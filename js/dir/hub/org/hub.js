@@ -286,11 +286,12 @@ var this_element
                 if (org_name_response.orgPhone){
                   name += " {" + org_name_response.orgPhone + "}"
                 }
+                   */
                 // not use, too much info, only use name and orgUrl
                 if (org_name_response.orgEmail){
-                  _orgName_candidate += " {" + org_name_response.orgEmail + "}"
+                  _orgName_candidate += " Email: " + org_name_response.orgEmail
                 }
-                */
+               
                 
             }//if 
 
@@ -321,12 +322,12 @@ var this_element
 
                 } 
                 
-                if (_accessInformation_candidate){
-                  _name_candidate += " accessInfo: " + _accessInformation_candidate
-                }
-
                 if (_source_candidate){
-                  _name_candidate += " source: " + _source_candidate
+                  _name_candidate += " Source: " + _source_candidate
+                }
+                
+                if (_accessInformation_candidate){
+                  _name_candidate += " Access Info: " + _accessInformation_candidate
                 }
 
            

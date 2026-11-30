@@ -2690,7 +2690,7 @@ function standard_json_to_html(_results) {
                       html += '\')">' 
                       if (_name){
                       // ----- hover-span  ----- 
-                      html += '<span class="context active-span hover-span" style="font-style: italic;  font-size:medium;">' +  _name  +  '</span>' 
+                      html += '<span class="context active-span hover-span" style="font-style: italic;  font-size:small;">' +  _name  +  '</span>' 
                       //  --- end  ---  ----- hover-span  ----- 
                       }
                       html +=  '</a>'
@@ -2731,9 +2731,14 @@ function standard_json_to_html(_results) {
                             html +=  _name + '\', \'' +  _url 
                             html += '\')">' 
                             if (_name){
-                                // ----- hover-span  -----
-                                html += '<span class="context active-span hover-span" style="font-weight: 100; font-size:x-large;">' +  _name  +  '</span>' 
-                                //  --- end  ---  ----- hover-span  -----                           
+
+                                if (_name.includes(" Owner:")){
+                                    html += '<span class="context active-span hover-span" style="font-size:small;">' +  _name  +  '</span>' 
+                                } else {
+                                    // ----- hover-span  -----
+                                    html += '<span class="context active-span hover-span" style="font-size:large;">' +  _name  +  '</span>' 
+                                    //  --- end  ---  ----- hover-span  -----  
+                                }                         
                             }
                             html += "</a>"
 
@@ -2780,9 +2785,18 @@ function standard_json_to_html(_results) {
                                     html +=  _name + '\', \'' +  _url 
                                     html += '\')">' 
                                     if (_name){
-                                        // ----- hover-span  -----
-                                        html += '<span class="context active-span hover-span" style="font-weight: 900; font-size:xx-large; color: #C71585;">' +  _name  +  '</span>' 
-                                        //  --- end  ---  ----- hover-span  -----
+
+                                          if (_name.includes(" Owner:")){
+
+                                             html += '<span class="context active-span hover-span" style="font-size:small; color: #C71585;">' +  _name  +  '</span>' 
+                                               
+                                          } else {
+
+                                                // ----- hover-span  -----
+                                                html += '<span class="context active-span hover-span" style="font-size:large; color: #C71585;">' +  _name  +  '</span>' 
+                                                //  --- end  ---  ----- hover-span  -----
+
+                                          }
                                         html +=  '</a>' 
                                     }
 
@@ -2830,7 +2844,7 @@ function standard_json_to_html(_results) {
                     html += '<span>' 
 
                         if (_name){
-                          html += '<span class="context" style="font-weight: lighter;">' +  _name  +  '</span>'
+                          html += '<span class="context" style="font-size:small;">' +  _name  +  '</span>'
                         }
 
                         if (_version){

@@ -262,9 +262,7 @@ var this_element
                 // org name is not exist, then use combination of all others. 
                 _name_candidate = "";
 
-                if (_source_candidate){
-                  _name_candidate += " source: " + _source_candidate
-                }
+                
 
 
                 if (_owner_candidate){
@@ -274,6 +272,10 @@ var this_element
                   _name_candidate += " Owner: " + _owner_candidate
 
                 } 
+
+                if (_source_candidate){
+                  _name_candidate += " Source: " + _source_candidate
+                }
 
                 if (_orgId_candidate){
 

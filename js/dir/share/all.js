@@ -3030,7 +3030,13 @@ function open_popup_server(_name, _url ){
     console.log('_newTab_link', _newTab_link)
     //window.open(_newTab_link, "mozillaWindow", "popup");
     //window.open(_newTab_link, "_blank", "popup");
-            window.open(_newTab_link, "_self");
+    
+    let browser_url = window.location.href;
+    if (browser_url.includes('dir/hub/')) {
+        window.open(_newTab_link, "_blank");
+    } else {
+       window.open(_newTab_link, "_self");
+    }
 }
 
 
@@ -3073,7 +3079,13 @@ function open_popup_home(_name, _url ){
     console.log('_newTab_link', _newTab_link)
     //window.open(_newTab_link, "mozillaWindow", "popup");
     //window.open(_newTab_link, "_blank", "popup");
-            window.open(_newTab_link, "_self");
+
+    let browser_url = window.location.href;
+    if (browser_url.includes('dir/hub/')) {
+        window.open(_newTab_link, "_blank");
+    } else {
+       window.open(_newTab_link, "_self");
+    }
 }
 
 
@@ -3092,7 +3104,15 @@ function open_popup_online(_site_name, _site_url){
     console.log('_newTab_link', _newTab_link)
     //window.open(_newTab_link, "mozillaWindow", "popup");
     //window.open(_newTab_link, "_blank", "popup");
-    //window.open(_newTab_link, "_blank");
-    window.open(_newTab_link, "_self");
+
+
+    let browser_url = window.location.href;
+    if (browser_url.includes('dir/hub/')) {
+        window.open(_newTab_link, "_blank");
+    } else {
+       window.open(_newTab_link, "_self");
+    }
+    
+    
 
 }

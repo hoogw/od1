@@ -26,8 +26,7 @@
     var end_date_string = Date.parse($('#end_date').val().trim())
 
     var type_of_service_string = encodeURIComponent($('#type_of_service').val().trim())
-    var open_data_string = encodeURIComponent($('#open_data').val().trim())
-
+   
               
     // sample "https://hub.arcgis.com/api/search/v1/collections/all/items?filter=((type IN ('CSV Collection', CSV, 'Feature Collection', 'Feature Layer', 'Feature Service', 'File Geodatabase', GeoJSON, GeoJson, 'KML Collection', KML, Shapefile, 'Stream Service', Table, 'Image Service'))) AND ((openData=true))&limit=12&startindex=13"
 
@@ -36,8 +35,8 @@
           // sample: &filter=((type IN ('Hub Site Application', 'Site Application'))) AND ((openData=true))
           // sample:    AND ((modified BETWEEN 1769932800000 AND 1770191999999))
           ___url_getJson ="https://hub.arcgis.com/api/search/v1/collections/all/items?"
-          // openData= must encoded as openData%3D
-          ___url_getJson += "filter=((type IN (" + type_of_service_string + "))) AND ((openData=" + open_data_string + "))" 
+          
+          ___url_getJson += "filter=((type IN (" + type_of_service_string + ")))"
           
           // modified
           //___url_getJson += " AND ((modified BETWEEN " + start_date_string + " AND " + end_date_string + "))"
@@ -190,7 +189,8 @@ var _owner_candidate // is one of layer properties
 var _source_candidate // is one of layer properties, 
 var _accessInformation_candidate // is one of layer properties,
 
-
+var _created
+var _modified
 
 
 
@@ -227,6 +227,9 @@ var this_element
           _orgId_candidate = ""
           _source_candidate = ""
           _accessInformation_candidate = ""
+
+           _created = 0
+          _modified = 0
           
           _serial_number = ""
           _service_number = ""
@@ -254,6 +257,9 @@ var this_element
           _source_candidate = raw_json_array[i].source; // source means the origin of the data
           _accessInformation_candidate = raw_json_array[i].accessInformation; // access information for the layer
            
+          
+          _created = new Date(raw_json_array[i].properties.created).toISOString().split('T')[0]
+          _modified = new Date(raw_json_array[i].properties.modified).toISOString().split('T')[0]
 
           // undefined.includes cause error, must use and 
         if (_url_candidate && _url_candidate.includes("/rest/services")){
@@ -389,7 +395,9 @@ var this_element
               this_element = {
                       "name":_name_candidate,
                       "org":_serialNo_domain_name,  
-                      "url":_url_candidate
+                      "url":_url_candidate,
+                      "created":_created,
+                      "modified":_modified
                     }
 
 

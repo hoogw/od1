@@ -21,15 +21,17 @@
           var start_date_string = $('#start_date').val().trim();   // .trim()  Removes only leading & trailing whitespaces;
           var end_date_string = $('#end_date').val().trim();
           var type_of_service_string = $('#type_of_service').val().trim();
-          var open_data_string = $('#open_data').val().trim();
-
-          
+        
               
     //___url_getJson ="https://opendata.arcgis.com/api/v3/search?filter[openData]=true&filter[type]=Feature Service&filter[created]=between(2026/01/01,2026/02/01)"
 
     ___url_getJson ="https://opendata.arcgis.com/api/v3/search?"
-    ___url_getJson += "filter[openData]=" + open_data_string + "&filter[type]=" + type_of_service_string
+
+    ___url_getJson += "filter[type]=" + type_of_service_string
+    
+    // not use
     ___url_getJson += "&filter[created]=between(" + start_date_string + "," + end_date_string + ")"
+    //___url_getJson += "&filter[modified]=between(" + start_date_string + "," + end_date_string + ")"
 
     if (_search_data_content){
       ___url_getJson += "&q=" + _search_data_content 
@@ -163,6 +165,8 @@ var _owner_candidate // is one of layer properties
 var _source_candidate // is one of layer properties, 
 var _organization_candidate // is one of layer properties,
 
+var _created
+var _modified
 
 var _serial_number
 var _service_number
@@ -198,6 +202,9 @@ var this_element
           _source_candidate = ""
           _organization_candidate = ""
 
+           _created = ""
+          _modified = ""
+
           _serial_number = ""
           _service_number = ""
           _any_instance = ""
@@ -231,6 +238,8 @@ var this_element
           
           
 
+          _created = new Date(raw_json_array[i].attributes.created).toISOString().split('T')[0];
+          _modified = new Date(raw_json_array[i].attributes.modified).toISOString().split('T')[0];
 
 
 
@@ -349,7 +358,9 @@ var this_element
                this_element = {
                       "name":_name_candidate,
                       "org":_serialNo_domain_name,  
-                      "url":_url_candidate
+                      "url":_url_candidate,
+                      "created":_created,
+                      "modified":_modified
                     }
 
 

@@ -2665,6 +2665,9 @@ function standard_json_to_html(_results) {
                 var _org  = _results[i].org
                 var _url = _results[i].url
 
+                var _created = _results[i].created;
+                var _modified = _results[i].modified;
+
                 var _version = _results[i].version
                 var _folder_count = _results[i].folder_count
                 var _service_count = _results[i].service_count
@@ -2863,7 +2866,13 @@ function standard_json_to_html(_results) {
 
                 }//if
 
-                        
+                     
+                
+                html += '<span class="context" style="font-size:x-small;">' + ' created: ' + _created +  '</span>'  
+                html += '<span class="context" style="font-size:x-small;">' + ' modified: ' + _modified +  '</span>'
+
+
+
                 html += '</li>';  
         }
         

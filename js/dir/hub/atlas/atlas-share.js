@@ -61,6 +61,9 @@ var _owner_candidate // is one of layer properties
 var _source_candidate // is one of layer properties, 
 var _accessInformation_candidate // is one of layer properties,
 
+var _created
+var _modified
+
 
 var _serial_number
 var _service_number
@@ -93,6 +96,9 @@ var this_element
           _orgId_candidate = ""
           _source_candidate = ""
           _accessInformation_candidate = ""
+
+          _created = ""
+          _modified = ""
           
           _serial_number = ""
           _service_number = ""
@@ -122,6 +128,8 @@ var this_element
           _accessInformation_candidate = raw_json_array[i].accessInformation; // access information for the layer
           
 
+          _created = new Date(raw_json_array[i].created).toISOString().split('T')[0];
+          _modified = new Date(raw_json_array[i].modified).toISOString().split('T')[0];
 
           // undefined.includes cause error, must use and 
         if (_url_candidate && _url_candidate.includes("/rest/services")){
@@ -262,7 +270,9 @@ var this_element
               this_element = {
                       "name":_name_candidate,
                       "org":_serialNo_domain_name,  
-                      "url":_url_candidate
+                      "url":_url_candidate,
+                      "created":_created,
+                      "modified":_modified
                     }
 
 

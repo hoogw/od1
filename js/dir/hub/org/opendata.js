@@ -3,8 +3,8 @@
 
 
 
-  // only for opendata api v3 q=xxx                  
-  function prepare_streaming_url(){ 
+  // only for opendata api v3 q=xxx, date format is ISO YYYY/MM/DD                
+  async function prepare_streaming_url(){ 
 
 
     // do not reset to 0, because I need add multiple search result togeter.
@@ -18,28 +18,71 @@
     update_url_parameter('search_data', _search_data_content);
     document.getElementById("title").innerHTML = _search_data_content;
 
-          var start_date_string = $('#start_date').val().trim();   // .trim()  Removes only leading & trailing whitespaces;
-          var end_date_string = $('#end_date').val().trim();
-          var type_of_service_string = $('#type_of_service').val().trim();
-        
+
+    // only for opendata api v3 q=xxx, date format is ISO YYYY/MM/DD 
+    var start_date_ISO = $('#start_date').val().trim(); 
+    var start_date_unix = Date.parse(start_date_ISO);
+    var end_date_ISO = $('#end_date').val().trim();
+    var end_date_unix = Date.parse(end_date_ISO);
+    var interval_days = Number($('#interval_days').val())
+    var type_of_service_string = $('#type_of_service').val().trim();
+
+     
               
     //___url_getJson ="https://opendata.arcgis.com/api/v3/search?filter[openData]=true&filter[type]=Feature Service&filter[created]=between(2026/01/01,2026/02/01)"
 
     ___url_getJson ="https://opendata.arcgis.com/api/v3/search?"
 
     ___url_getJson += "filter[type]=" + type_of_service_string
-    
-    // not use
-    ___url_getJson += "&filter[created]=between(" + start_date_string + "," + end_date_string + ")"
-    //___url_getJson += "&filter[modified]=between(" + start_date_string + "," + end_date_string + ")"
 
     if (_search_data_content){
       ___url_getJson += "&q=" + _search_data_content 
     }
+    
+    // modified
+    //___url_getJson += "&filter[modified]=between(" + start_date_ISO + "," + end_date_ISO + ")"
+    // created
+    //___url_getJson += "&filter[created]=between(" + start_date_ISO + "," + end_date_ISO + ")"
+   
+    
 
-        console.log('___url_getJson', ___url_getJson)
+      var interval_day_url 
+      var one_day_ms = 24 * 60 * 60 * 1000;
+      var interval_ms = interval_days * one_day_ms;
 
-        start_streaming()
+
+      if (interval_days > 0) {
+                   // 1, 2,...
+                    console.log("interval_days", interval_days)
+
+                    for (var current_date_unix = start_date_unix;
+                        current_date_unix <= end_date_unix;
+                        current_date_unix += interval_ms) {
+
+                        var interval_start_date_unix = current_date_unix
+                        var interval_end_date_unix = current_date_unix + interval_ms
+
+                         var interval_start_date_ISO = new Date(interval_start_date_unix).toISOString().split('T')[0];
+                         var interval_end_date_ISO = new Date(interval_end_date_unix).toISOString().split('T')[0];
+                        
+
+                        interval_day_url =  ___url_getJson +  "&filter[created]=between(" + interval_start_date_ISO + "," + interval_end_date_ISO + ")"
+                        console.log('from', interval_start_date_ISO, 'to', interval_end_date_ISO)
+                        
+                        $("#counter_label3").text('from-' + interval_start_date_ISO + ' to-' + interval_end_date_ISO)
+                        await start_streaming(interval_day_url)
+
+
+                    }//for
+
+
+          } else {
+                      // 0
+                      interval_day_url =  ___url_getJson + "&filter[created]=between(" + start_date_ISO + "," + end_date_ISO + ")"
+                      console.log(' interval is 0,  only run 1 round ', interval_day_url)
+                      await start_streaming(interval_day_url)
+          }
+
        
 
   }
@@ -49,7 +92,7 @@
 
 
                    
-async function start_streaming(){
+async function start_streaming(_next_page_url){
                        
         stop_search_status = false;
       
@@ -67,12 +110,51 @@ async function start_streaming(){
         
         //console.log(___url_getJson)
         var _this_page_raw_return = {} 
-        var _next_page_url = ___url_getJson;
+       
+
+
+        try{
+              // first try
+              _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+              console.log('1 try - - this page raw return', _this_page_raw_return)
+              __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+
+        } catch {
+
+             try {
+                  // 2nd try with more time
+                  _this_page_raw_return = await ajax_getjson_common_custom_timeout(_next_page_url, 5555);
+                  console.log('2nd try more time - - this page raw return', _this_page_raw_return)
+                  __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+
+             } catch {
+
+
+               try {
+                 // 3rd try proxy
+                 _this_page_raw_return = await ajax_proxy_only(_next_page_url, 5555);
+                 console.log('3rd try proxy - - this page raw return', _this_page_raw_return)
+                 __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+
+               } catch {
+
+                // after 3 try, still not work, just skip this loop return null.
+                    return null
+               }
+
+             }
+
+        }
+    
         
-        _this_page_raw_return = await ajax_getjson_common(_next_page_url);
-        console.log('this page raw return', _this_page_raw_return)
+
+
+
+
         
-        __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+        
+
+
         
        
         var loop = Math.ceil(__total_item_count / 20 )

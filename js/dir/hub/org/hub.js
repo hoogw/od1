@@ -3,8 +3,8 @@
 
 
 
-  // only for hub api,    q=xxx                  
-  function prepare_streaming_url(){ 
+  // only for hub api, date format, is not ISO YYYY/MM/DD, must convert unix time               
+  async function prepare_streaming_url(){ 
 
 
     // do not reset to 0, because I need add multiple search result togeter.
@@ -21,15 +21,14 @@
 
 
     // must convert YYYY-MM-DD to unix time (millisec) 15 digital 
-    var start_date_string = Date.parse($('#start_date').val().trim())
+    var start_date_unix = Date.parse($('#start_date').val().trim())
     // must convert YYYY-MM-DD to unix time (millisec) 15 digital 
-    var end_date_string = Date.parse($('#end_date').val().trim())
-
+    var end_date_unix = Date.parse($('#end_date').val().trim())
+    var interval_days = Number($('#interval_days').val())
     var type_of_service_string = encodeURIComponent($('#type_of_service').val().trim())
    
               
     // sample "https://hub.arcgis.com/api/search/v1/collections/all/items?filter=((type IN ('CSV Collection', CSV, 'Feature Collection', 'Feature Layer', 'Feature Service', 'File Geodatabase', GeoJSON, GeoJson, 'KML Collection', KML, Shapefile, 'Stream Service', Table, 'Image Service'))) AND ((openData=true))&limit=12&startindex=13"
-
 
     // sample: https://hub.arcgis.com/api/search/v1/collections/all/items?filter=((type IN ('Hub Site Application', 'Site Application'))) AND ((openData=true)) AND ((modified BETWEEN 1769932800000 AND 1770191999999))&limit=12&startindex=13
           // sample: &filter=((type IN ('Hub Site Application', 'Site Application'))) AND ((openData=true))
@@ -38,18 +37,56 @@
           
           ___url_getJson += "filter=((type IN (" + type_of_service_string + ")))"
           
-          // modified
-          //___url_getJson += " AND ((modified BETWEEN " + start_date_string + " AND " + end_date_string + "))"
-          // created
-          ___url_getJson += " AND ((created BETWEEN " + start_date_string + " AND " + end_date_string + "))"
+          
           
           if (_search_data_content){
             ___url_getJson += " AND ((title IN (" + _search_data_content + ")))"
           }
 
-        console.log('___url_getJson', ___url_getJson)
 
-        start_streaming()
+          // modified
+          //___url_getJson += " AND ((modified BETWEEN " + start_date_unix + " AND " + end_date_unix + "))"
+          // created
+          //___url_getJson += " AND ((created BETWEEN " + start_date_unix + " AND " + end_date_unix + "))"
+          
+          var interval_day_url 
+          var one_day_ms = 24 * 60 * 60 * 1000;
+          var interval_ms = interval_days * one_day_ms;
+
+
+          if (interval_days > 0) {
+                    // 1, 2,...
+                    console.log("interval_days", interval_days)
+
+                    for (var current_date_unix = start_date_unix;
+                        current_date_unix <= end_date_unix;
+                        current_date_unix += interval_ms) {
+
+                        var interval_start_date_unix = current_date_unix
+                        var interval_end_date_unix = current_date_unix + interval_ms
+
+                         var interval_start_date_ISO = new Date(interval_start_date_unix).toISOString().split('T')[0];
+                         var interval_end_date_ISO = new Date(interval_end_date_unix).toISOString().split('T')[0];
+                        
+
+                        interval_day_url =  ___url_getJson + " AND ((created BETWEEN " + interval_start_date_unix + " AND " + interval_end_date_unix + "))"
+                        console.log('from', interval_start_date_ISO, 'to', interval_end_date_ISO)
+                        
+                        $("#counter_label3").text('from-' + interval_start_date_ISO + ' to-' + interval_end_date_ISO)
+                        await start_streaming(interval_day_url)
+
+
+                    }//for
+
+
+          } else {
+                      // 0
+                      interval_day_url =  ___url_getJson + " AND ((created BETWEEN " + start_date_unix + " AND " + end_date_unix + "))"
+                      console.log(' interval is 0,  only run 1 round ', interval_day_url)
+                      await start_streaming(interval_day_url)
+          }
+
+        
        
 
        
@@ -61,7 +98,7 @@
 
 
                    
-async function start_streaming(){
+async function start_streaming(_next_page_url){
                        
         stop_search_status = false;
       
@@ -79,14 +116,44 @@ async function start_streaming(){
         
         //console.log(___url_getJson)
         var _this_page_raw_return = {} 
-        var _next_page_url = ___url_getJson;
+       
         
-        _this_page_raw_return = await ajax_getjson_common(_next_page_url);
-        console.log('this page raw return', _this_page_raw_return)
+
         
-        __total_item_count = _this_page_raw_return.numberMatched;
-        
-        
+        try{
+              // first try
+              _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+              console.log('1 try - - this page raw return', _this_page_raw_return)
+              __total_item_count = _this_page_raw_return.numberMatched;
+
+        } catch {
+
+             try {
+                  // 2nd try with more time
+                  _this_page_raw_return = await ajax_getjson_common_custom_timeout(_next_page_url, 5555);
+                  console.log('2nd try more time - - this page raw return', _this_page_raw_return)
+                  __total_item_count = _this_page_raw_return.numberMatched;
+
+             } catch {
+
+
+               try {
+                 // 3rd try proxy
+                 _this_page_raw_return = await ajax_proxy_only(_next_page_url, 5555);
+                 console.log('3rd try proxy - - this page raw return', _this_page_raw_return)
+                 __total_item_count = _this_page_raw_return.numberMatched;
+
+               } catch {
+
+                // after 3 try, still not work, just skip this loop return null.
+                    return null
+               }
+
+             }
+
+        }
+
+
         
         var loop = Math.ceil(__total_item_count / 10 )
         console.log("total loop needed is : ", loop)
@@ -103,8 +170,8 @@ async function start_streaming(){
 
               // only for show user downloading progress, with latest result on top,
               if (__this_page_array){
-        input_current = __this_page_array.concat(input_current);
-      }
+                input_current = __this_page_array.concat(input_current);
+              }
              
               // for count of item
               display_count_info('', input_current.length, __total_item_count, 'counter_label')

@@ -2704,7 +2704,17 @@ function standard_json_to_html(_results) {
                       if (_org){
                       
                                   html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
-                                  html +=  '<a target="_self" href="' + _url + '">';     
+
+
+                                  if (window.location.href.includes('dir/hub/')){
+                                      // internal use for collecting org-url
+                                      html +=  '<a target="_blank" href="' + _url + '">';   
+                                  } else {
+                                     // public use, open in same tab, on iphone,
+                                      html +=  '<a target="_self" href="' + _url + '">';
+                                  }  
+                                  
+                                  
                                   html +=      _org 
                                   html +=  '</a>' 
                                   html +=  '</span>'

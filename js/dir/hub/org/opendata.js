@@ -2,7 +2,7 @@
 
 
 
-
+//interval day schedule  
   // only for opendata api v3 q=xxx, date format is ISO YYYY/MM/DD                
   async function prepare_streaming_url(){ 
 
@@ -108,11 +108,11 @@ async function start_streaming(_next_page_url){
         empty_last_time_result()
         $('#counter_label').text('searching...');
         
-        //console.log(___url_getJson)
+        
         var _this_page_raw_return = {} 
        
 
-
+        // first time ajax only need total site number, not using the data
         try{
               // first try
               _this_page_raw_return = await ajax_getjson_common(_next_page_url);
@@ -172,8 +172,8 @@ async function start_streaming(_next_page_url){
 
               // only for show user downloading progress, with latest result on top,
               if (__this_page_array){
-        input_current = __this_page_array.concat(input_current);
-      }
+                input_current = __this_page_array.concat(input_current);
+              }
              
               // for count of item
               display_count_info('', input_current.length, __total_item_count, 'counter_label')
@@ -293,10 +293,7 @@ var this_element
           _domain_candidate = ""
 
           urlObject = ""
-
-
           start_position = ""
-          
           urlExistsOrNot = ""
           this_element = ""
           // must reset to empty for each loop
@@ -306,17 +303,15 @@ var this_element
           _url_candidate = raw_json_array[i].attributes.url; 
           // never to lower case, because it will mess up 16 serial number
           //if (_url_candidate){ _url_candidate = _url_candidate.toLowerCase()}
-         
+         _owner_candidate = raw_json_array[i].attributes.owner; // owner means a real person, who upload this feature server or layer
           _orgId_candidate = raw_json_array[i].attributes.orgId; 
           // use this URL to look up org name by orgId https://www.arcgis.com/sharing/rest/portals/<orgId>?f=json
           
           _orgName_candidate = raw_json_array[i].attributes.orgName;
-
           _organization_candidate = raw_json_array[i].attributes.organization;
 
           _source_candidate = raw_json_array[i].attributes.source; 
 
-          _owner_candidate = raw_json_array[i].attributes.owner; // owner means a real person, who upload this feature server or layer
           
           
 

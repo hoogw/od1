@@ -111,7 +111,7 @@ async function start_streaming(_next_page_url){
         empty_last_time_result()
         $('#counter_label').text('searching...');
         
-        //console.log(___url_getJson)
+        
         var _this_page_raw_return = {} 
        
         
@@ -301,10 +301,7 @@ var this_element
           _domain_candidate = ""
 
           urlObject = ""
-
-
           start_position = ""
-          
           urlExistsOrNot = ""
           this_element = ""
           // must reset to empty for each loop
@@ -366,7 +363,7 @@ var this_element
             }//if 
 
               
-              if (_orgName_candidate){
+            if (_orgName_candidate){
 
                       // if org name exist, then only use it. ignore others.
                       _name_candidate = _orgName_candidate

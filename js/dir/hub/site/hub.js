@@ -47,7 +47,7 @@ async function start_streaming(_next_page_url){
   empty_last_time_result()
   $('#counter_label').text('searching...');
               
-  //console.log(___url_getJson)
+  
   var _this_page_raw_return = {}
  
   // first time ajax only need total site number, not using the data
@@ -173,18 +173,32 @@ async function start_streaming(_next_page_url){
 
 // - - -  convert raw json to standard array for display in html  - - - 
     
-var name, org, url;
-var _url_candidate
+// only for site (hub api) 
+
+/**/
+// any source csv will fit into only 3 column, 
+// name, org, url  
+var _name_candidate // not layer property, human readable org name,must get by orgId > portal > name ( if no orgID, then use owner name )  
+var _orgName_candidate // not layer property, serical number or domain name.
+
+var _serialNo_domain_name // not layer property, serical number or domain name.
+
+var _url_candidate // is one of layer properties
+// these 2 are not input to core 3 column, but needed for org name. 
+var _orgId_candidate // is one of layer properties
+var _owner_candidate // is one of layer properties
+var _source_candidate // is one of layer properties, 
+var _accessInformation_candidate // is one of layer properties,
 
 
 
-var _name_candidate
-var _org_candidate
-var _source_candidate
-var _owner_candidate
-var _orgId_candidate
-var _orgName_candidate
 var _title_candidate
+
+
+var _created
+var _modified
+
+
 
 var _serial_number
 var _service_number
@@ -199,7 +213,7 @@ var this_element
 
   // only for streaming, 
   // only for hub api,
-  // this is different from static
+  // only for site
    async function convert_rawJson_to_jsonArray(raw_json_array){
 
         var _this_pageStandardArray = []
@@ -210,16 +224,20 @@ var this_element
         
 
         // must reset to empty for each loop
-          name = ""
-          org = "" 
-          url = ""
-          _url_candidate = ""
           _name_candidate = ""
-          _org_candidate = ""
-          _source_candidate = ""
+          _orgName_candidate = ""
+          _serialNo_domain_name = ""
+          _url_candidate = ""
+          
           _owner_candidate = ""
           _orgId_candidate = ""
-          _orgName_candidate = ""
+          _source_candidate = ""
+          _accessInformation_candidate = ""
+
+          _created = 0
+          _modified = 0
+
+
           _title_candidate = ""
 
           _serial_number = ""
@@ -228,10 +246,7 @@ var this_element
           _domain_candidate = ""
 
           urlObject = ""
-
-
           start_position = ""
-          
           urlExistsOrNot = ""
           this_element = ""
           // must reset to empty for each loop
@@ -245,18 +260,13 @@ var this_element
           _orgId_candidate = raw_json_array[i].properties.orgId; 
           // use this URL to look up org name by orgId https://www.arcgis.com/sharing/rest/portals/<orgId>?f=json
           
-          _source_candidate = raw_json_array[i].properties.source;
-          
+          _source_candidate = raw_json_array[i].properties.source; // source means the origin of the data
+          _accessInformation_candidate = raw_json_array[i].properties.accessInformation; // access information for the layer
+           
           _title_candidate = raw_json_array[i].properties.title;
 
-           
-
-           
-
-
-          
-         
-          
+          _created = new Date(raw_json_array[i].properties.created).toISOString().split('T')[0]
+          _modified = new Date(raw_json_array[i].properties.modified).toISOString().split('T')[0]
 
 
 
@@ -266,8 +276,7 @@ var this_element
             && _url_candidate.includes(".hub.arcgis.com") 
           ){
    
-            url = _url_candidate
-            urlExistsOrNot = site_array.some(item => item["url"] == url); 
+            urlExistsOrNot = site_array.some(item => item["url"] == _url_candidate); 
           
             if (urlExistsOrNot){
               // exist, skip, nothing to do
@@ -284,7 +293,7 @@ var this_element
                   _orgName_candidate = org_name_response.name
                 }
                 if (org_name_response.orgUrl){
-                  _orgName_candidate += " {" + org_name_response.orgUrl + "}"
+                  _orgName_candidate += " " + org_name_response.orgUrl
                 }
                 /*
                 if (org_name_response.orgPhone){
@@ -292,40 +301,76 @@ var this_element
                 }
                 */
                 if (org_name_response.orgEmail){
-                  _orgName_candidate += " {" + org_name_response.orgEmail + "}"
+                  _orgName_candidate += " Email: " + org_name_response.orgEmail
                 }
                 
             }//if 
 
               
-              if (_orgName_candidate){
-                _name_candidate = _orgName_candidate
-              } else if (_source_candidate){
-                _name_candidate = _source_candidate
-              } else if (_owner_candidate){
-                _name_candidate = _owner_candidate
-              } else if (_title_candidate){
-                _name_candidate = _title_candidate
-              } else {
-                _name_candidate = "org-name"
-              }
+              
 
-              name = _name_candidate
+            if (_orgName_candidate){
+
+                      // if org name exist, then only use it. ignore others.
+                      _name_candidate = _orgName_candidate
+
+            } else {
+
+                // org name is not exist, then use combination of all others. 
+                _name_candidate = "";
+
+                
+
+
+
+                  
+                if (_orgId_candidate){
+
+                  // for some reason, failed to get org name by orgId, then use orgId as name
+                  // this should be rare.
+                  _name_candidate += " orgId: " + _orgId_candidate
+
+                } 
+                
+                if (_owner_candidate){
+
+                  // half of layer or servers has no orgId, then use owner name as name, 
+                  // owner means a real person, who upload this feature server or layer
+                  _name_candidate += " Owner: " + _owner_candidate
+
+                } 
+                
+                if (_source_candidate){
+                  _name_candidate += " Source: " + _source_candidate
+                }
+                
+                if (_accessInformation_candidate){
+                  _name_candidate += " Access Info: " + _accessInformation_candidate
+                }
+
+
+
+                // only for site
+                if (_title_candidate){
+                  _name_candidate += " Title: " + _title_candidate
+                }
+
+           
+            }
 
 
               
-             // fix bug, coeur d'Alene tribe
+              // fix bug, coeur d'Alene tribe
               // and other special char should be removed.
-              if (name.includes("'")){
-                  name = name.replace("'","`");
-              } else if (name.includes("\\")){
-                  // name = name.replace("\\", "");
-              } else if (name.includes("\/")){
-                  // name = name.replace("\/","");
-              } else if (name.includes(",")){
-
+              if (_name_candidate.includes("'")){
+                  _name_candidate = _name_candidate.replace("'","`");
+              } else if (_name_candidate.includes("\\")){
+                  // _name_candidate = _name_candidate.replace("\\", "");
+              } else if (_name_candidate.includes("\/")){
+                  // _name_candidate = _name_candidate.replace("\/","");
+              } else if (_name_candidate.includes(",")){
                 // comma must be removed 
-                  // name = name.replace(","," ");
+                  // _name_candidate = _name_candidate.replace(","," ");
               }
               
 
@@ -333,15 +378,17 @@ var this_element
               try {
                 urlObject = new URL(_url_candidate);
                 _domain_candidate = urlObject.hostname;
-                org = _domain_candidate.replace(".hub.arcgis.com", "")
+                _serialNo_domain_name = _domain_candidate.replace(".hub.arcgis.com", "")
               } catch{
               }
               
 
               this_element = {
-                      "name":name,
-                      "org":org,  
-                      "url":url
+                      "name":_name_candidate,
+                      "org":_serialNo_domain_name,  
+                      "url":_url_candidate,
+                      "created":_created,
+                      "modified":_modified
                     }
 
               site_array.push(this_element)

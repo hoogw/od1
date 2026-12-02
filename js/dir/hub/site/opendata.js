@@ -4,8 +4,8 @@
 
 
 
- 
-
+ // without interval day schedule   
+// only for opendata api v3 q=xxx, date format is ISO YYYY/MM/DD   
  function prepare_streaming_url(){ 
 
 
@@ -21,7 +21,7 @@
           
   console.log('___url_getJson', ___url_getJson)
 
-  start_streaming()
+  start_streaming(___url_getJson)
 
 
  }
@@ -34,7 +34,7 @@
 
         
         // this function only run 1 time
-        async function start_streaming(){
+        async function start_streaming(_next_page_url){
             
           stop_search_status = false;
         
@@ -46,19 +46,52 @@
           empty_last_time_result()
           $('#counter_label').text('searching...');
 
-          console.log(___url_getJson)
+          
           var _this_page_raw_return = {}
-          var _next_page_url = ___url_getJson;
+         
 
           // first time ajax only need total site number, not using the data
-          _this_page_raw_return = await ajax_getjson_common(_next_page_url);
-          console.log('this page raw return', _this_page_raw_return)
+          // first time ajax only need total site number, not using the data
+          try{
+              // first try
+              _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+              console.log('1 try - - this page raw return', _this_page_raw_return)
+              // only for opendata v3 url https://opendata.arcgis.com/api/v3/search?filter[collection]=any(Site)&filter[openData]=true&sort=create
+              __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+
+          } catch {
+
+             try {
+                  // 2nd try with more time
+                  _this_page_raw_return = await ajax_getjson_common_custom_timeout(_next_page_url, 5555);
+                  console.log('2nd try more time - - this page raw return', _this_page_raw_return)
+                  // only for opendata v3 url https://opendata.arcgis.com/api/v3/search?filter[collection]=any(Site)&filter[openData]=true&sort=create
+                  __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+
+             } catch {
+
+
+               try {
+                 // 3rd try proxy
+                 _this_page_raw_return = await ajax_proxy_only(_next_page_url, 5555);
+                 console.log('3rd try proxy - - this page raw return', _this_page_raw_return)
+                 // only for opendata v3 url https://opendata.arcgis.com/api/v3/search?filter[collection]=any(Site)&filter[openData]=true&sort=create
+                  __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+
+               } catch {
+
+                // after 3 try, still not work, just skip this loop return null.
+                    return null
+               }
+
+             }
+
+        }
           
-         // only for opendata v3 url https://opendata.arcgis.com/api/v3/search?filter[collection]=any(Site)&filter[openData]=true&sort=create
-          __total_item_count = _this_page_raw_return.meta.stats.totalCount;
+         
           
-          // must add 1, for example total is 12,  12/20 = 0.6, floor is 0, must add 1
-          var loop = Math.floor(__total_item_count / 20 ) + 1
+        var loop = Math.ceil(__total_item_count / 20 )
+        console.log("total loop needed is : ", loop)
      
           // each ajax get 1 page 20 item                     
           for (i = 0; i < (loop); i++) { 
@@ -140,18 +173,30 @@
 
 // - - -  convert raw json to standard array for display in html  - - - 
     
-var name, org, url;
-var _url_candidate
+// only for site (hub api) 
+
+/**/
+// any source csv will fit into only 3 column, 
+// name, org, url  
+var _name_candidate // not layer property, human readable org name,must get by orgId > portal > name ( if no orgID, then use owner name )  
+var _orgName_candidate // not layer property, serical number or domain name.
+
+var _serialNo_domain_name // not layer property, serical number or domain name.
+
+var _url_candidate // is one of layer properties
+// these 2 are not input to core 3 column, but needed for org name. 
+var _orgId_candidate // is one of layer properties
+var _owner_candidate // is one of layer properties
+var _source_candidate // is one of layer properties, 
+var _accessInformation_candidate // is one of layer properties,
 
 
 
-var _name_candidate
-var _org_candidate
-var _source_candidate
-var _owner_candidate
-var _orgId_candidate
-var _orgName_candidate
 var _title_candidate
+
+
+var _created
+var _modified
 
 var _serial_number
 var _service_number
@@ -159,16 +204,13 @@ var _any_instance
 var _domain_candidate
 
 var urlObject
-
-
 var start_position
 var urlExistsOrNot
-
 var this_element
 
 
   // only for streaming, 
-  // only for hub api,
+  // only for opendata api,
   // this is different from static
    async function convert_rawJson_to_jsonArray(raw_json_array){
 
@@ -180,16 +222,20 @@ var this_element
         
 
         // must reset to empty for each loop
-          name = ""
-          org = "" 
-          url = ""
-          _url_candidate = ""
           _name_candidate = ""
-          _org_candidate = ""
-          _source_candidate = ""
+          _orgName_candidate = ""
+          _serialNo_domain_name = ""
+          _url_candidate = ""
+          
           _owner_candidate = ""
           _orgId_candidate = ""
-          _orgName_candidate = ""
+          _source_candidate = ""
+          _accessInformation_candidate = ""
+
+          _created = 0
+          _modified = 0
+
+
           _title_candidate = ""
 
           _serial_number = ""
@@ -198,8 +244,6 @@ var this_element
           _domain_candidate = ""
 
           urlObject = ""
-
-
           start_position = ""
           urlExistsOrNot = ""
           this_element = ""
@@ -210,21 +254,24 @@ var this_element
           _url_candidate = raw_json_array[i].attributes.url; 
           // never to lower case, because it will mess up 16 serial number
           //if (_url_candidate){ _url_candidate = _url_candidate.toLowerCase()}
-
+          _owner_candidate = raw_json_array[i].attributes.owner; // owner means a real person, who upload this feature server or layer
           _orgId_candidate = raw_json_array[i].attributes.orgId; 
           // use this URL to look up org name by orgId https://www.arcgis.com/sharing/rest/portals/<orgId>?f=json
           
           _orgName_candidate = raw_json_array[i].attributes.orgName;
+          _organization_candidate = raw_json_array[i].attributes.organization;
+
+           _source_candidate = raw_json_array[i].attributes.source; 
 
           _title_candidate = raw_json_array[i].attributes.name;
 
-          _source_candidate = raw_json_array[i].attributes.source; 
+         
 
-           
+          _created = new Date(raw_json_array[i].attributes.created).toISOString().split('T')[0];
+          _modified = new Date(raw_json_array[i].attributes.modified).toISOString().split('T')[0];
 
 
-          
-          _owner_candidate = raw_json_array[i].attributes.owner; // owner means a real person, who upload this feature server or layer
+
           
           
 
@@ -235,9 +282,8 @@ var this_element
       if (_url_candidate 
         && _url_candidate.includes(".hub.arcgis.com") 
       ){
-
-        url = _url_candidate
-        urlExistsOrNot = site_array.some(item => item["url"] == url); 
+      
+        urlExistsOrNot = site_array.some(item => item["url"] == _url_candidate); 
       
         if (urlExistsOrNot){
           // exist, skip, nothing to do
@@ -245,35 +291,71 @@ var this_element
               // not exist, add new
 
               
-          if (_orgName_candidate){
-            _name_candidate = _orgName_candidate
-          } else if (_source_candidate){
-            _name_candidate = _source_candidate
-          } else if (_owner_candidate){
-            _name_candidate = _owner_candidate
-          } else if (_title_candidate){
-            _name_candidate = _title_candidate
-          } else {
-            _name_candidate = "org-name"
-          }
 
-          name = _name_candidate
+
+             if (_orgName_candidate){
+
+                      // if org name exist, then only use it. ignore others.
+                      _name_candidate = _orgName_candidate
+
+            } else {
+
+                // org name is not exist, then use combination of all others. 
+                _name_candidate = "";
+
+                
+
+
+
+                  
+                if (_orgId_candidate){
+
+                  // for some reason, failed to get org name by orgId, then use orgId as name
+                  // this should be rare.
+                  _name_candidate += " orgId: " + _orgId_candidate
+
+                } 
+                
+                if (_owner_candidate){
+
+                  // half of layer or servers has no orgId, then use owner name as name, 
+                  // owner means a real person, who upload this feature server or layer
+                  _name_candidate += " Owner: " + _owner_candidate
+
+                } 
+                
+                if (_source_candidate){
+                  _name_candidate += " Source: " + _source_candidate
+                }
+                
+                if (_accessInformation_candidate){
+                  _name_candidate += " Access Info: " + _accessInformation_candidate
+                }
+
+
+
+                // only for site
+                if (_title_candidate){
+                  _name_candidate += " Title: " + _title_candidate
+                }
+
+           
+            }
 
 
           
           // fix bug, coeur d'Alene tribe
-          // and other special char should be removed.
-          if (name.includes("'")){
-              name = name.replace("'","`");
-          } else if (name.includes("\\")){
-              // name = name.replace("\\", "");
-          } else if (name.includes("\/")){
-              // name = name.replace("\/","");
-          } else if (name.includes(",")){
-
-            // comma must be removed 
-              // name = name.replace(","," ");
-          }
+              // and other special char should be removed.
+              if (_name_candidate.includes("'")){
+                  _name_candidate = _name_candidate.replace("'","`");
+              } else if (_name_candidate.includes("\\")){
+                  // _name_candidate = _name_candidate.replace("\\", "");
+              } else if (_name_candidate.includes("\/")){
+                  // _name_candidate = _name_candidate.replace("\/","");
+              } else if (_name_candidate.includes(",")){
+                // comma must be removed 
+                  // _name_candidate = _name_candidate.replace(","," ");
+              }
 
 
 
@@ -283,16 +365,19 @@ var this_element
               try {
                 urlObject = new URL(_url_candidate);
                 _domain_candidate = urlObject.hostname;
-                org = _domain_candidate.replace(".hub.arcgis.com", "")
+                _serialNo_domain_name = _domain_candidate.replace(".hub.arcgis.com", "")
               } catch{
               }
               
 
               this_element = {
-                      "name":name,
-                      "org":org,  
-                      "url":url
+                      "name":_name_candidate,
+                      "org":_serialNo_domain_name,  
+                      "url":_url_candidate,
+                      "created":_created,
+                      "modified":_modified
                     }
+
 
               site_array.push(this_element)
       

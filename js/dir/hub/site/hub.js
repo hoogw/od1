@@ -2,33 +2,29 @@
 
 
 
-      
-
+// without interval day schedule      
+// only for hub api, date format, is not ISO YYYY/MM/DD, must convert unix time  
  function prepare_streaming_url(){ 
 
+        // must convert YYYY-MM-DD to unix time (millisec) 15 digital 
+        var start_date_string = Date.parse($('#start_date').val().trim())
+        // must convert YYYY-MM-DD to unix time (millisec) 15 digital 
+        var end_date_string = Date.parse($('#end_date').val().trim())
 
-          
-  // must convert YYYY-MM-DD to unix time (millisec) 15 digital 
-  var start_date_string = Date.parse($('#start_date').val().trim())
-  // must convert YYYY-MM-DD to unix time (millisec) 15 digital 
-  var end_date_string = Date.parse($('#end_date').val().trim())
+        var collection_data_string = encodeURIComponent($('#collection_data').val().trim())
+        
+        // sample: https://hub.arcgis.com/api/search/v1/collections/all/items?filter=((type IN ('Hub Site Application', 'Site Application'))) AND ((modified BETWEEN 1769932800000 AND 1770191999999))&limit=12&startindex=13
+        // sample: &filter=((type IN ('Hub Site Application', 'Site Application'))) 
+        // sample:    AND ((modified BETWEEN 1769932800000 AND 1770191999999))
+        ___url_getJson ="https://hub.arcgis.com/api/search/v1/collections/site/items?"
+        
+        ___url_getJson += "filter=((type IN (" + collection_data_string + ")))" 
+        //___url_getJson += " AND ((modified BETWEEN " + start_date_string + " AND " + end_date_string + "))"
+        ___url_getJson += " AND ((created BETWEEN " + start_date_string + " AND " + end_date_string + "))"
 
-  var collection_data_string = encodeURIComponent($('#collection_data').val().trim())
-  var open_data_string = encodeURIComponent($('#open_data').val().trim())
-    
+        console.log('___url_getJson', ___url_getJson)
 
-  // sample: https://hub.arcgis.com/api/search/v1/collections/all/items?filter=((type IN ('Hub Site Application', 'Site Application'))) AND ((openData=true)) AND ((modified BETWEEN 1769932800000 AND 1770191999999))&limit=12&startindex=13
-  // sample: &filter=((type IN ('Hub Site Application', 'Site Application'))) AND ((openData=true))
-  // sample:    AND ((modified BETWEEN 1769932800000 AND 1770191999999))
-  ___url_getJson ="https://hub.arcgis.com/api/search/v1/collections/site/items?"
-  // openData= must encoded as openData%3D
-  ___url_getJson += "filter=((type IN (" + collection_data_string + "))) AND ((openData=" + open_data_string + "))" 
-  //___url_getJson += " AND ((modified BETWEEN " + start_date_string + " AND " + end_date_string + "))"
-  ___url_getJson += " AND ((created BETWEEN " + start_date_string + " AND " + end_date_string + "))"
-
-console.log('___url_getJson', ___url_getJson)
-
-        start_streaming()
+        start_streaming(___url_getJson)
 
 
  }
@@ -39,7 +35,7 @@ console.log('___url_getJson', ___url_getJson)
 
 
 // this function only run 1 time
-async function start_streaming(){
+async function start_streaming(_next_page_url){
     
   stop_search_status = false;
 
@@ -53,16 +49,40 @@ async function start_streaming(){
               
   //console.log(___url_getJson)
   var _this_page_raw_return = {}
-  var _next_page_url = ___url_getJson;
-
+ 
   // first time ajax only need total site number, not using the data
-  _this_page_raw_return = await ajax_getjson_common(_next_page_url);
-  console.log('this page raw return', _this_page_raw_return)
-     
+  try{
+              // first try
+              _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+              console.log('1 try - - this page raw return', _this_page_raw_return)
+              __total_item_count = _this_page_raw_return.numberMatched;
+
+        } catch {
+
+             try {
+                  // 2nd try with more time
+                  _this_page_raw_return = await ajax_getjson_common_custom_timeout(_next_page_url, 5555);
+                  console.log('2nd try more time - - this page raw return', _this_page_raw_return)
+                  __total_item_count = _this_page_raw_return.numberMatched;
+
+             } catch {
 
 
-  // for hub.com v1 url https://hub.arcgis.com/api/search/v1/collections/site
-  __total_item_count = _this_page_raw_return.numberMatched
+               try {
+                 // 3rd try proxy
+                 _this_page_raw_return = await ajax_proxy_only(_next_page_url, 5555);
+                 console.log('3rd try proxy - - this page raw return', _this_page_raw_return)
+                 __total_item_count = _this_page_raw_return.numberMatched;
+
+               } catch {
+
+                // after 3 try, still not work, just skip this loop return null.
+                    return null
+               }
+
+             }
+
+        }
    
   
   var loop = Math.ceil(__total_item_count / 10 )
@@ -221,22 +241,21 @@ var this_element
           _url_candidate = raw_json_array[i].properties.url; 
           // never to lower case, because it will mess up 16 serial number
           //if (_url_candidate){ _url_candidate = _url_candidate.toLowerCase()}
-
+          _owner_candidate = raw_json_array[i].properties.owner; // owner means a real person, who upload this feature server or layer
           _orgId_candidate = raw_json_array[i].properties.orgId; 
           // use this URL to look up org name by orgId https://www.arcgis.com/sharing/rest/portals/<orgId>?f=json
           
-          _orgName_candidate = '' // raw_json_array[i].properties.name; This is layer name, 
-
+          _source_candidate = raw_json_array[i].properties.source;
+          
           _title_candidate = raw_json_array[i].properties.title;
 
-          _source_candidate = raw_json_array[i].properties.source; 
+           
 
            
 
 
           
-          _owner_candidate = raw_json_array[i].properties.owner; // owner means a real person, who upload this feature server or layer
-          
+         
           
 
 

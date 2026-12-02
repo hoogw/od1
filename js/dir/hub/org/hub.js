@@ -3,6 +3,7 @@
 
 
 
+  //interval day schedule      
   // only for hub api, date format, is not ISO YYYY/MM/DD, must convert unix time               
   async function prepare_streaming_url(){ 
 
@@ -102,13 +103,9 @@ async function start_streaming(_next_page_url){
                        
         stop_search_status = false;
       
-
         // each time user click search button, start new streaming, let total accumulate..
         // by comment out this line
         //input_current = [];  
-
-       
-
 
         // display do not show historical 
         empty_last_time_result()
@@ -119,7 +116,7 @@ async function start_streaming(_next_page_url){
        
         
 
-        
+        // first time ajax only need total site number, not using the data
         try{
               // first try
               _this_page_raw_return = await ajax_getjson_common(_next_page_url);
@@ -321,8 +318,8 @@ var this_element
           _orgId_candidate = raw_json_array[i].properties.orgId; // half of orgId is empty
           // use this URL to look up org name by orgId https://www.arcgis.com/sharing/rest/portals/<orgId>?f=json
           
-          _source_candidate = raw_json_array[i].source; // source means the origin of the data
-          _accessInformation_candidate = raw_json_array[i].accessInformation; // access information for the layer
+          _source_candidate = raw_json_array[i].properties.source; // source means the origin of the data
+          _accessInformation_candidate = raw_json_array[i].properties.accessInformation; // access information for the layer
            
           
           _created = new Date(raw_json_array[i].properties.created).toISOString().split('T')[0]

@@ -15,51 +15,30 @@
   </head>
   <body>
    
-
             <span>Start date:</span>   
-            <input id="start_date"  type="text" value="2026/01/01"/>
-
-
-           
+            <input id="start_date"  type="text" value="2026/01/01" maxlength="10" size="10"/>
+             &nbsp;&nbsp;
             <span>End date:</span>   
-            <input id="end_date"  type="text" value="2027/01/01"/>
+            <input id="end_date"  type="text" value="2026/12/31" maxlength="10" size="10"/>
+            
 
-
-           
+            <br><br>
             <span>Collection:</span>   
             <input id="collection_data"  type="text" value="any(Site)"/>
-
-            
-               
-            
-
-
-            <br>
-         
-           
-
-            <button id='start_streaming_button'>
-              Search
-            </button> 
-
-           
-            <button id='stop_streaming_button'>
-              stop 
-            </button> 
+            &nbsp;&nbsp;
+            <button id='start_streaming_button'>Search</button> 
+            <button id='stop_streaming_button'>stop</button>  
 
            
            
-           <label id="counter_label"></label>
+            <label id="counter_label"></label>
             <span>&nbsp;loop:</span>
             <label id="counter_label2"></label>
           
+            <br><br>
 
-      <input id="filter_by" name="filter_by"  type='search' placeholder='filter by'/>
-
-          
-       <button id='download_csv_button'>
-              Download site.csv
-            </button> 
+            <input id="filter_by" type='search' placeholder='filter by'/>
+            <button id='download_csv_button'>download.csv</button>
 
           <div id="json-renderer" ></div>
       

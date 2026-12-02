@@ -2612,6 +2612,8 @@ async function get_mapserver_info_html(mapserver_url){
                     /**/
                         $("#download_csv_button").on("click", function() {
 
+                            console.log("you click download csv button", input_current)
+
                           if (input_current){
                             var final_csv_string = parse_json_to_csv_string(input_current)
                             saveStringAsFile('download.csv', final_csv_string)

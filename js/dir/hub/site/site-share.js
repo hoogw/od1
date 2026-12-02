@@ -2,13 +2,19 @@
 
 
 
-var site_array = []
+ // default is _ t i m e o u t =  2 0 0 0;  due to sometime, it slow response, 
+ // re-set it to 
+ _timeout = 30000;
+
+
+
+      var standard_array = []
+     
 
 
 
 
-
-var input_current       // whole array of json, without filter, 
+var input_current = [];         // whole array of json, without filter, 
 var _filtered_results   // filtered results
 
 

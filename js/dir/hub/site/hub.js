@@ -153,7 +153,7 @@ async function start_streaming(_next_page_url){
   } // for pages
     
 
-  console.log("stream ended, site_array", site_array)
+  
   console.log(' stream ended, final showing ----###--- ',  input_current)
   // when streaming ended, update the final result , show partial result for what we already have 
   show_current(input_current)
@@ -276,7 +276,7 @@ var this_element
             && _url_candidate.includes(".hub.arcgis.com") 
           ){
    
-            urlExistsOrNot = site_array.some(item => item["url"] == _url_candidate); 
+            urlExistsOrNot = standard_array.some(item => item["url"] == _url_candidate); 
           
             if (urlExistsOrNot){
               // exist, skip, nothing to do
@@ -391,7 +391,7 @@ var this_element
                       "modified":_modified
                     }
 
-              site_array.push(this_element)
+              standard_array.push(this_element)
       
               _this_pageStandardArray.push(this_element)
               

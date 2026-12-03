@@ -34,139 +34,143 @@
 
 
 
-// this function only run 1 time
-async function start_streaming(_next_page_url){
+    // this function only run 1 time
+    async function start_streaming(_next_page_url){
+        
+      stop_search_status = false;
+
+      // each time user click search button, start new streaming, let total accumulate..
+      // by comment out this line
+      //input_current = [];  
+
+      // display do not show historical 
+      empty_last_time_result()
+      $('#counter_label').text('searching...');
+                  
+      
+      var _this_page_raw_return = {}
     
-  stop_search_status = false;
-
-  // each time user click search button, start new streaming, let total accumulate..
-  // by comment out this line
-  //input_current = [];  
-
-  // display do not show historical 
-  empty_last_time_result()
-  $('#counter_label').text('searching...');
-              
-  
-  var _this_page_raw_return = {}
- 
-  // first time ajax only need total site number, not using the data
-  try{
-              // first try
-              _this_page_raw_return = await ajax_getjson_common(_next_page_url);
-              console.log('1 try - - this page raw return', _this_page_raw_return)
-              __total_item_count = _this_page_raw_return.numberMatched;
-
-        } catch {
-
-             try {
-                  // 2nd try with more time
-                  _this_page_raw_return = await ajax_getjson_common_custom_timeout(_next_page_url, 5555);
-                  console.log('2nd try more time - - this page raw return', _this_page_raw_return)
+      // first time ajax only need total site number, not using the data
+      try{
+                  // first try
+                  _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+                  console.log('1 try - - this page raw return', _this_page_raw_return)
                   __total_item_count = _this_page_raw_return.numberMatched;
 
-             } catch {
+            } catch {
+
+                try {
+                      // 2nd try with more time
+                      _this_page_raw_return = await ajax_getjson_common_custom_timeout(_next_page_url, 5555);
+                      console.log('2nd try more time - - this page raw return', _this_page_raw_return)
+                      __total_item_count = _this_page_raw_return.numberMatched;
+
+                } catch {
 
 
-               try {
-                 // 3rd try proxy
-                 _this_page_raw_return = await ajax_proxy_only(_next_page_url, 5555);
-                 console.log('3rd try proxy - - this page raw return', _this_page_raw_return)
-                 __total_item_count = _this_page_raw_return.numberMatched;
+                  try {
+                    // 3rd try proxy
+                    _this_page_raw_return = await ajax_proxy_only(_next_page_url, 5555);
+                    console.log('3rd try proxy - - this page raw return', _this_page_raw_return)
+                    __total_item_count = _this_page_raw_return.numberMatched;
 
-               } catch {
+                  } catch {
 
-                // after 3 try, still not work, just skip this loop return null.
-                    return null
-               }
+                    // after 3 try, still not work, just skip this loop return null.
+                        return null
+                  }
 
-             }
+                }
 
-        }
-   
-  
-  var loop = Math.ceil(__total_item_count / 10 )
-  console.log("total loop needed is : ", loop)
+            }
+      
+      
+      var loop = Math.ceil(__total_item_count / 10 )
+      console.log("total loop needed is : ", loop)
 
-  for (i = 0; i < (loop); i++) { 
-  
-  
-    // this is previous loop data
-    // only for hub api,  .features
-    if ((_this_page_raw_return) && (_this_page_raw_return.features)){// only for hub api,  .features
-      // only for hub api,  .features
-                          
-      __this_page_array = await convert_rawJson_to_jsonArray(_this_page_raw_return.features);
-      standard_json_to_html(__this_page_array)
+      for (i = 0; i < (loop); i++) { 
+      
+      
+        // this is previous loop data
+        // only for hub api,  .features
+        if ((_this_page_raw_return) && (_this_page_raw_return.features)){// only for hub api,  .features
+          // only for hub api,  .features
+                              
+          __this_page_array = await convert_rawJson_to_jsonArray(_this_page_raw_return.features);
+          standard_json_to_html(__this_page_array)
 
-      // only for show user downloading progress, with latest result on top,
-      if (__this_page_array){
-        input_current = __this_page_array.concat(input_current);
-      }
-                            
-      // for count of item
-      display_count_info('', input_current.length, __total_item_count, 'counter_label')
-      // for count of loop
-      display_count_info('', i, loop, 'counter_label2')
+          // only for show user downloading progress, with latest result on top,
+          if (__this_page_array){
+            input_current = __this_page_array.concat(input_current);
+          }
+                                
+          // for count of item
+          display_count_info('', input_current.length, __total_item_count, 'counter_label')
+          // for count of loop
+          display_count_info('', i, loop, 'counter_label2')
 
-    } else {
+        } else {
 
-      console.log(" last loop is bad, nothing get back, just skip it, go next one")
+          console.log(" last loop is bad, nothing get back, just skip it, go next one")
 
-    }// if 
-    
-    
-    // only run if  user clicked the stop button, killed streaming 
-    if (stop_search_status){
-        break; // break for loop
-    }
+        }// if 
+        
+        
 
 
-    // sometimes, this page is bad, nothing get, next page isn't available,
-    // keep trying this page, until get nextPage url
-    if (_this_page_raw_return){
+        // sometimes, this page is bad, nothing get, next page isn't available,
+        // keep trying this page, until get nextPage url
+        if (_this_page_raw_return){
 
-      // last page, does not have .next
-      if (_this_page_raw_return.links){
-          
-          _next_page_url = ''
-          for (let j = 0; j < _this_page_raw_return.links.length; j++) {
-            if (_this_page_raw_return.links[j].rel == 'next'){
-              _next_page_url = _this_page_raw_return.links[j].href
-            }//if
-          }//for
+          // last page, does not have .next
+          if (_this_page_raw_return.links){
+              
+              _next_page_url = ''
+              for (let j = 0; j < _this_page_raw_return.links.length; j++) {
+                if (_this_page_raw_return.links[j].rel == 'next'){
+                  _next_page_url = _this_page_raw_return.links[j].href
+                }//if
+              }//for
 
-          if (_next_page_url){
-            _this_page_raw_return = await ajax_getjson_common(_next_page_url);
-          } else {
-            console.log('you reach last page, there is no NEXT Page.', _this_page_raw_return.links)
-            break; // for loop
+              if (_next_page_url){
+                _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+              } else {
+                console.log('you reach last page, there is no NEXT Page.', _this_page_raw_return.links)
+                break; // for loop
+              }
+
           }
 
-      }
+        } else {
+          i = i - 1
+          _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+        }
 
-    } else {
-      i = i - 1
-      _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+
+
+        
+        // only run if  user clicked the stop button, killed streaming 
+        if (stop_search_status){
+            break; // break for loop
+        }
+                          
+      } // for pages
+        
+
+      
+      console.log(' stream ended, final showing ----###--- ',  input_current)
+      // when streaming ended, update the final result , show partial result for what we already have 
+      show_current(input_current)
+      
+
+      
+      
+      // url  ...&sfilter_by=xxx,  always, all time show filtered results
+      filter_result_by_filter_by()
+                    
     }
-                       
-  } // for pages
-    
-
-  
-  console.log(' stream ended, final showing ----###--- ',  input_current)
-  // when streaming ended, update the final result , show partial result for what we already have 
-  show_current(input_current)
-  
-
-  
-  
-  // url  ...&sfilter_by=xxx,  always, all time show filtered results
-  filter_result_by_filter_by()
-                
-}
-                  
-                  
+                      
+                      
                           
              
 
@@ -345,7 +349,7 @@ var this_element
                 }
                 
                 if (_accessInformation_candidate){
-                  _name_candidate += " Access Info: " + _accessInformation_candidate
+                  _name_candidate += " AccessInfo: " + _accessInformation_candidate
                 }
 
 

@@ -149,10 +149,7 @@ async function start_streaming(){
 
               }// if
               
-              // only run if  user clicked the stop button, killed streaming 
-              if (stop_search_status){
-                break; // break for loop
-              }
+             
               
              
               
@@ -162,7 +159,10 @@ async function start_streaming(){
               _this_page_raw_return = await ajax_getjson_common(_next_page_url);
 
 
-              
+               // only run if  user clicked the stop button, killed streaming 
+              if (stop_search_status){
+                break; // break for loop
+              }
 
                         
         } // for pages

@@ -77,6 +77,12 @@
                         await start_streaming(interval_day_url)
 
 
+                        // only run if  user clicked the stop button, killed streaming 
+                        if (stop_search_status){
+                          break; // break for loop
+                        }
+
+
                     }//for
 
 
@@ -181,10 +187,7 @@ async function start_streaming(_next_page_url){
 
             }// if
             
-            // only run if  user clicked the stop button, killed streaming 
-            if (stop_search_status){
-              break; // break for loop
-            }
+            
               
 
             // sometimes, this page is bad, nothing get, next page isn't available,
@@ -213,6 +216,13 @@ async function start_streaming(_next_page_url){
             } else {
               i = i - 1
               _this_page_raw_return = await ajax_getjson_common(_next_page_url);
+            }
+
+
+
+            // only run if  user clicked the stop button, killed streaming 
+            if (stop_search_status){
+              break; // break for loop
             }
                        
         } // for pages
@@ -394,7 +404,7 @@ var this_element
                 }
                 
                 if (_accessInformation_candidate){
-                  _name_candidate += " Access Info: " + _accessInformation_candidate
+                  _name_candidate += " AccessInfo: " + _accessInformation_candidate
                 }
 
            

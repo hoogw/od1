@@ -204,7 +204,7 @@ var this_element
                 }
                 
                 if (_accessInformation_candidate){
-                  _name_candidate += " Access Info: " + _accessInformation_candidate
+                  _name_candidate += " AccessInfo: " + _accessInformation_candidate
                 }
 
                 

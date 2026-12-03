@@ -2654,6 +2654,7 @@ async function get_mapserver_info_html(mapserver_url){
 
 
 // a link version ( json2tree, opendata all share same function only for all.js)
+
 function standard_json_to_html(_results) {
       
   var html = '';
@@ -2691,7 +2692,13 @@ function standard_json_to_html(_results) {
 
                     // click site name will open site in a new tab
                     if (_name){
-                      html +=  '<a target="_blank" href="' + _url + '">'; 
+
+                      if (window.location.href.includes('arcgis-online.com ') || window.location.href.includes('open-data/dir/list')){
+                            html +=  '<a target="_self" href="' + _url + '">'; 
+                      } else {
+                            html +=  '<a target="_blank" href="' + _url + '">'; 
+                      }
+                      
                         // ----- hover-span  ----- 
                         html += '<span class="context active-span hover-span" style="font-style: italic;  font-size:medium;">' +  _name  +  '</span>' 
                         //  --- end  ---  ----- hover-span  ----- 
@@ -2701,9 +2708,7 @@ function standard_json_to_html(_results) {
                     // no link for org 
                     if (_org){
                                 html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
-                                //html +=  '<a target="_blank" href="' + _url + '">';     
                                 html +=      _org 
-                                //html +=  '</a>' 
                                 html +=  '</span>'
                     }
 
@@ -2768,9 +2773,18 @@ function standard_json_to_html(_results) {
                             html +=  ' <sup class="context" style="font-size:xx-small; color: #96a7f7;">online</sup>'
 
                           
-                                
-                            html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
-                            html +=  '<a target="_blank" href="' + _url + '">';     
+                           //      
+                            html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">'
+                            
+                            
+                            if (window.location.href.includes('arcgis-online.com ') || window.location.href.includes('open-data/dir/list')){
+                                        html +=  '<a target="_self" href="' + _url + '">'; 
+                            } else {
+                                        html +=  '<a target="_blank" href="' + _url + '">';  
+                            }  
+                            
+                            
+
                             html +=      _serialNumber
 
                                   if (_serviceNumber !== "services"){

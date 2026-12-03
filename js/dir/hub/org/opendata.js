@@ -356,7 +356,13 @@ var this_element
                 // org name is not exist, then use combination of all others. 
                 _name_candidate = "";
 
-                
+                if (_orgId_candidate){
+
+                  // for some reason, failed to get org name by orgId, then use orgId as name
+                  // this should be rare.
+                  _name_candidate += " orgId: " + _orgId_candidate
+
+                } 
 
 
                 if (_owner_candidate){
@@ -371,13 +377,7 @@ var this_element
                   _name_candidate += " Source: " + _source_candidate
                 }
 
-                if (_orgId_candidate){
-
-                  // for some reason, failed to get org name by orgId, then use orgId as name
-                  // this should be rare.
-                  _name_candidate += " orgId: " + _orgId_candidate
-
-                } 
+                
 
               }
 

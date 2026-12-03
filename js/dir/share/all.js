@@ -2653,7 +2653,7 @@ async function get_mapserver_info_html(mapserver_url){
 
 
 
-// a link version
+// a link version ( json2tree, opendata all share same function only for all.js)
 function standard_json_to_html(_results) {
       
   var html = '';
@@ -2686,44 +2686,47 @@ function standard_json_to_html(_results) {
                 // demo without url, full access have url
                 if (_url){
                 
-                  // not use, I don't display hub site, but keep here
+                  // .hub.arcgis.com means it is a site 
                   if (_url.includes('.hub.arcgis.com')){
 
-                      // .hub.arcgis.com means it is a site 
-                      html += '<a href="javascript:void(0)" onclick="open_popup_online(\''                    
-                      html +=  _name + '\', \'' +  _url 
-                      html += '\')">' 
-                      if (_name){
-                      // ----- hover-span  ----- 
-                      html += '<span class="context active-span hover-span" style="font-style: italic;  font-size:small;">' +  _name  +  '</span>' 
-                      //  --- end  ---  ----- hover-span  ----- 
-                      }
-                      html +=  '</a>'
+                    // click site name will open site in a new tab
+                    if (_name){
+                      html +=  '<a target="_blank" href="' + _url + '">'; 
+                        // ----- hover-span  ----- 
+                        html += '<span class="context active-span hover-span" style="font-style: italic;  font-size:medium;">' +  _name  +  '</span>' 
+                        //  --- end  ---  ----- hover-span  ----- 
+                      html +=  '</a>' 
+                    }
+
+                    // no link for org 
+                    if (_org){
+                                html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
+                                //html +=  '<a target="_blank" href="' + _url + '">';     
+                                html +=      _org 
+                                //html +=  '</a>' 
+                                html +=  '</span>'
+                    }
 
 
-                      if (_org){
-                      
-                                  html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
+                    html += "&nbsp;" 
 
 
-                                  if (window.location.href.includes('dir/hub/')){
-                                      // internal use for collecting org-url
-                                      html +=  '<a target="_blank" href="' + _url + '">';   
-                                  } else {
-                                     // public use, open in same tab, on iphone,
-                                      html +=  '<a target="_self" href="' + _url + '">';
-                                  }  
-                                  
-                                  
-                                  html +=      _org 
-                                  html +=  '</a>' 
-                                  html +=  '</span>'
-                      }
+                    // click layer(787) will open new tab, list all layers
+                    if (Number(_service_count) > 0){
+                            html += '<a href="javascript:void(0)" onclick="open_popup_online(\''                    
+                            html +=  _name + '\', \'' +  _url 
+                            html += '\')">' 
+                                // show layer count
+                                html +=  '<span class="context" style="font-size:xx-small;">layers</span><span style="color:orange;font-size:small;">(' +   _service_count + ')</span>'
+                            html +=  '</a>'
+                    } 
 
 
-                      
+                  }//if  .hub.arcgis.com means it is a site 
 
-                  }
+
+
+
 
 
                   // portal or online 
@@ -2762,12 +2765,12 @@ function standard_json_to_html(_results) {
                                 html +=  ' <sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
                             }
 
-                            html +=  ' <sup class="context" style="font-size:xx-small;">online</sup>'
+                            html +=  ' <sup class="context" style="font-size:xx-small; color: #96a7f7;">online</sup>'
 
                           
                                 
                             html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
-                            html +=  '<a target="_self" href="' + _url + '">';     
+                            html +=  '<a target="_blank" href="' + _url + '">';     
                             html +=      _serialNumber
 
                                   if (_serviceNumber !== "services"){
@@ -2782,15 +2785,15 @@ function standard_json_to_html(_results) {
                             
                                 
                             if (Number(_folder_count) > 0){   
-                                html +=  ' <sup class="context" style="font-size:xx-small;">folders(' +   _folder_count + ')</sup>'
+                                html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">folders(<span style="color:orange;">' +   _folder_count + '</span>)</sup>'
                             }
                             if (Number(_service_count) > 0){
 
-                                html +=  ' <sup class="context" style="font-size:xx-small;">services(' +   _service_count + ')</sup>'
+                                html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">services(<span style="color:orange;">' +   _service_count + '</span>)</sup>'
                             }
 
 
-                       // portal only              
+                      // portal only              
                       } else {
 
                                     // for custom domain, without 16 serial number, use a tag
@@ -2824,7 +2827,7 @@ function standard_json_to_html(_results) {
                                   
                                         
                                     html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">'
-                                    html +=  '<a target="_self" href="' + _url + '">';     
+                                    html +=  '<a target="_blank" href="' + _url + '">';     
                                     html +=      _domainName 
 
                                      if (_instanceName !== "arcgis"){
@@ -2838,11 +2841,11 @@ function standard_json_to_html(_results) {
 
                                     
                                     if (Number(_folder_count) > 0){   
-                                        html +=  ' <sup class="context" style="font-size:xx-small;">folders(' +   _folder_count + ')</sup>'
+                                        html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">folders(<span style="color:orange;">' +   _folder_count + '</span>)</sup>'
                                     }
                                     if (Number(_service_count) > 0){
 
-                                        html +=  ' <sup class="context" style="font-size:xx-small;">services(' +   _service_count + ')</sup>'
+                                        html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">services(<span style="color:orange;">' +   _service_count + '</span>)</sup>'
                                     }
                                     
 
@@ -2859,7 +2862,7 @@ function standard_json_to_html(_results) {
                     html += '<span>' 
 
                         if (_name){
-                          html += '<span class="context" style="font-size:small;">' +  _name  +  '</span>'
+                          html += '<span class="context" style="font-weight: lighter;">' +  _name  +  '</span>'
                         }
 
                         if (_version){
@@ -2876,13 +2879,15 @@ function standard_json_to_html(_results) {
 
                     html +=  '</span>'  
 
+
                 }//if
 
                      
                 
-                html += '<span class="context" style="font-size:x-small;">' + ' created: ' + _created +  '</span>'  
-                html += '<span class="context" style="font-size:x-small;">' + ' modified: ' + _modified +  '</span>'
-
+                if (window.location.href.includes('dir/hub/')){
+                    html += '<span class="context" style="font-size:x-small;">' + ' created: ' + _created +  '</span>'  
+                    html += '<span class="context" style="font-size:x-small;">' + ' modified: ' + _modified +  '</span>'
+                }
 
 
                 html += '</li>';  

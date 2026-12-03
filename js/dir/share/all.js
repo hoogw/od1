@@ -2654,7 +2654,6 @@ async function get_mapserver_info_html(mapserver_url){
 
 
 // a link version ( json2tree, opendata all share same function only for all.js)
-
 function standard_json_to_html(_results) {
       
   var html = '';
@@ -2773,27 +2772,27 @@ function standard_json_to_html(_results) {
                             html +=  ' <sup class="context" style="font-size:xx-small; color: #96a7f7;">online</sup>'
 
                           
-                           //      
-                            html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">'
+                             
                             
+                            
+
                             
                             if (window.location.href.includes('arcgis-online.com ') || window.location.href.includes('open-data/dir/list')){
                                         html +=  '<a target="_self" href="' + _url + '">'; 
                             } else {
                                         html +=  '<a target="_blank" href="' + _url + '">';  
                             }  
-                            
-                            
+                                html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">'
 
-                            html +=      _serialNumber
+                                     html +=      _serialNumber
 
-                                  if (_serviceNumber !== "services"){
-                                    html += "/" + _serviceNumber
-                                  }
+                                    if (_serviceNumber !== "services"){
+                                        html += "/" + _serviceNumber
+                                    }
 
-
+                                html +=  '</span>'
                             html +=  '</a>' 
-                            html +=  '</span>'
+                            
 
                            
                             
@@ -2839,17 +2838,25 @@ function standard_json_to_html(_results) {
                                     html +=  ' <sup class="context" style="font-size:xx-small; color: #C71585;">portal</sup>'
 
                                   
-                                        
-                                    html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">'
-                                    html +=  '<a target="_blank" href="' + _url + '">';     
-                                    html +=      _domainName 
+                                       
+                                   
 
-                                     if (_instanceName !== "arcgis"){
-                                      html += "/" + _instanceName
-                                     }
+                                    if (window.location.href.includes('arcgis-online.com ') || window.location.href.includes('open-data/dir/list')){  
+                                        html +=  '<a target="_self" href="' + _url + '">';     
+                                    } else {
+                                        html +=  '<a target="_blank" href="' + _url + '">';  
+                                    }
+                                        html +=  ' <span class="context active-span hover-span" style="font-size:xx-small; color: #C71585;">'
+                                            
+                                                html +=      _domainName 
 
+                                                if (_instanceName !== "arcgis"){
+                                                html += "/" + _instanceName
+                                                }
+
+                                        html +=  '</span>'
                                     html +=  '</a>' 
-                                    html +=  '</span>'
+                                    
                                    
                                    
 
@@ -2897,7 +2904,7 @@ function standard_json_to_html(_results) {
                 }//if
 
                      
-                
+                // only when collect url, then open a new tab
                 if (window.location.href.includes('dir/hub/')){
                     html += '<span class="context" style="font-size:x-small;">' + ' created: ' + _created +  '</span>'  
                     html += '<span class="context" style="font-size:x-small;">' + ' modified: ' + _modified +  '</span>'
@@ -2933,6 +2940,7 @@ function standard_json_to_html(_results) {
 
             
 }   
+
  
 
 

@@ -2692,7 +2692,7 @@ function standard_json_to_html(_results) {
                     // click site name will open site in a new tab
                     if (_name){
 
-                      if (window.location.href.includes('arcgis-online.com ') || window.location.href.includes('open-data/dir/list')){
+                      if (window.location.href.includes('arcgis-online.com') || window.location.href.includes('open-data/dir/list')){
                             html +=  '<a target="_self" href="' + _url + '">'; 
                       } else {
                             html +=  '<a target="_blank" href="' + _url + '">'; 
@@ -2777,7 +2777,7 @@ function standard_json_to_html(_results) {
                             
 
                             
-                            if (window.location.href.includes('arcgis-online.com ') || window.location.href.includes('open-data/dir/list')){
+                            if (window.location.href.includes('arcgis-online.com') || window.location.href.includes('open-data/dir/list')){
                                         html +=  '<a target="_self" href="' + _url + '">'; 
                             } else {
                                         html +=  '<a target="_blank" href="' + _url + '">';  
@@ -2841,7 +2841,7 @@ function standard_json_to_html(_results) {
                                        
                                    
 
-                                    if (window.location.href.includes('arcgis-online.com ') || window.location.href.includes('open-data/dir/list')){  
+                                    if (window.location.href.includes('arcgis-online.com') || window.location.href.includes('open-data/dir/list')){  
                                         html +=  '<a target="_self" href="' + _url + '">';     
                                     } else {
                                         html +=  '<a target="_blank" href="' + _url + '">';  

@@ -393,13 +393,7 @@ var this_element
 
                 } 
 
-                if (_orgId_candidate){
-
-                  // for some reason, failed to get org name by orgId, then use orgId as name
-                  // this should be rare.
-                  _name_candidate += " orgId: " + _orgId_candidate
-
-                } 
+               
                 
                 if (_source_candidate){
                   _name_candidate += " Source: " + _source_candidate
@@ -409,6 +403,13 @@ var this_element
                   _name_candidate += " AccessInfo: " + _accessInformation_candidate
                 }
 
+                 if (_orgId_candidate){
+
+                  // for some reason, failed to get org name by orgId, then use orgId as name
+                  // this should be rare.
+                  _name_candidate += " orgId: " + _orgId_candidate
+
+                } 
            
             }
 

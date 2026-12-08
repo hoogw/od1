@@ -2768,14 +2768,12 @@ function standard_json_to_html(_results) {
                                     // not show owner, source, accessinfo, 
                                     html += '<span class="context active-span hover-span" style="font-size:small;">'
 
-                                            // not use
-                                            //html +=  _name.replace("Owner:", "").replace("orgId:", "").replace("Source:", "").replace("AccessInfo:", "")
-                                            // in use
-                                            // remove first occurrence of "Owner:", "orgId:", "Source:", "AccessInfo:" 
-                                            html += _name.replace(/Owner:|orgId:|Source:|AccessInfo:|Access Info:/g, '');
-                                            // remove everything starting from the first occurrence of any of these keywords
-                                            //html += _name.replace(/ (Owner|orgId|Source|AccessInfo|Access Info):.*/, '');
-
+                                      // remove orgId: 16 serial number
+                                      var short_name = _name.replace(/orgId:\s*\S{16}\s*/, '');
+                                      // hide these keywords(title only), but its content still showing 
+                                      short_name = short_name.replace(/Owner:|Source:|AccessInfo:|Access Info:/g, '');
+                                      html += short_name
+                                            
                                     html +=  '</span>' 
 
 
@@ -2858,13 +2856,11 @@ function standard_json_to_html(_results) {
                                             // not show owner, source, accessinfo, 
                                             html += '<span class="context active-span hover-span" style="font-size:small; color: #C71585;">'
                                             
-                                            // not use
-                                            //html +=  _name.replace("Owner:", "").replace("orgId:", "").replace("Source:", "").replace("AccessInfo:", "")
-                                            // in use
-                                            // remove first occurrence of "Owner:", "orgId:", "Source:", "AccessInfo:" 
-                                            html += _name.replace(/Owner:|orgId:|Source:|AccessInfo:|Access Info:/g, '');
-                                            // remove everything starting from the first occurrence of any of these keywords
-                                            //html += _name.replace(/ (Owner|orgId|Source|AccessInfo|Access Info):.*/, '');
+                                                // remove orgId: 16 serial number
+                                                var short_name = _name.replace(/orgId:\s*\S{16}\s*/, '');
+                                                // hide these keywords(title only), but its content still showing 
+                                                short_name = short_name.replace(/Owner:|Source:|AccessInfo:|Access Info:/g, '');
+                                                html += short_name
 
                                             html +=  '</span>' 
 
@@ -3007,7 +3003,7 @@ function standard_json_to_html(_results) {
 
 
             
-}    
+}     
 
  
 

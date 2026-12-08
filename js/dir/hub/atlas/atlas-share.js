@@ -374,11 +374,40 @@ var this_element
                    
                    
                   
-                   function show_current(_current_showing) {
-                      display_count_info('', _current_showing.length, __total_item_count, 'counter_label')
-                      standard_json_to_html(_current_showing)
-                      highlight_keywords()
-                  }
+                  
+
+function show_current(_current_showing) {
+
+    display_count_info('', _current_showing.length, __total_item_count, 'counter_label')
+
+    // without fast render 100, show all
+    //standard_json_to_html(_current_showing)
+    //highlight_keywords()
+
+    /**/
+        //  -  -  - fast render 100    -  -  - 
+        /**/
+
+        // always show first 100 for fast rendering, 
+        standard_json_to_html(_current_showing.slice(0, fast_render_count))
+        $('#json-renderer').append(
+            '<span style="display:block; font-size:xx-large; color:yellow;">Please wait, browser is still preparing the rest of the rows...</span>'
+        );
+
+        highlight_keywords();
+
+        setTimeout(function() {
+            // Continue execution after 2 seconds
+            console.log("Rendering the rest of the rows after 2 seconds...");
+            // behind the scenes, render all
+                standard_json_to_html(_current_showing)
+                highlight_keywords();
+        }, pause_duration);
+
+        /**/
+        //  -  -  - end  -  -  -  fast render 100   -  -  - 
+        /**/
+}
 
 
                        

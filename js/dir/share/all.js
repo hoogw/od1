@@ -12,6 +12,26 @@ var __total_item_count;
 //  - - -  ---  select model radio   ---  - - -
 var selected_model = "esri" // default model set here
 
+
+
+
+
+
+
+        /**/
+        //  -  -  - fast render 100    -  -  - 
+        /**/
+          // always show first 100 for fast rendering, pause 2 seconds, then render all behind the scenes, 
+          // so user can see first 100 quickly, then all will show after 2 seconds 
+            var fast_render_count = 100;
+            var pause_duration = 500; // 2 seconds
+        /**/
+        //  -  -  - end  -  -  -  fast render 100   -  -  - 
+        /**/
+
+
+
+
 /**/        
 //  must use bootstrap-5-icon with jstree ,  color name and code see .css ,  https://icons.getbootstrap.com/#install
    
@@ -2571,7 +2591,7 @@ async function get_mapserver_info_html(mapserver_url){
 
                             /*
                             // limit search result to 100, if found 100, than break for loop,
-                            if (_filtered_results.length >= 100){
+                            if (_filtered_results.length >= fast_render_count){
                             break; // for loop
                             } else {
                               _filtered_results.push(input_current[i]);
@@ -2593,13 +2613,6 @@ async function get_mapserver_info_html(mapserver_url){
                     } else {
                         // less than 
                         if (_filter_by.length == 0){
-                          /**/
-                          //  -  -  - fast render 100    -  -  - 
-                          /**/
-                        isScrolling = false;
-                          /**/
-                          //  -  -  - end  -  -  -  fast render 100   -  -  - 
-                          /**/
                             show_current(input_current)
                         }
                     }

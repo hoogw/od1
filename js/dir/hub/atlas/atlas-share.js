@@ -390,7 +390,7 @@ function show_current(_current_showing) {
 
         // always show first 100 for fast rendering, 
         standard_json_to_html(_current_showing.slice(0, fast_render_count))
-        $('#json-renderer').append(
+        $('#json-renderer').prepend(
             '<span style="display:block; font-size:xx-large; color:yellow;">Please wait, browser is still preparing the rest of the rows...</span>'
         );
 

@@ -383,19 +383,21 @@ var this_element
                 // org name is not exist, then use combination of all others. 
                 _name_candidate = "";
                 
-                if (_orgId_candidate){
-
-                  // for some reason, failed to get org name by orgId, then use orgId as name
-                  // this should be rare.
-                  _name_candidate += " orgId: " + _orgId_candidate
-
-                } 
+                
                 
                 if (_owner_candidate){
 
                   // half of layer or servers has no orgId, then use owner name as name, 
                   // owner means a real person, who upload this feature server or layer
                   _name_candidate += " Owner: " + _owner_candidate
+
+                } 
+
+                if (_orgId_candidate){
+
+                  // for some reason, failed to get org name by orgId, then use orgId as name
+                  // this should be rare.
+                  _name_candidate += " orgId: " + _orgId_candidate
 
                 } 
                 

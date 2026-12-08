@@ -2704,13 +2704,18 @@ function standard_json_to_html(_results) {
                       html +=  '</a>' 
                     }
 
+
+              /* 
+                // not show org for fast render in browser   
+              
+              
                     // no link for org 
                     if (_org){
                                 html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
                                 html +=      _org 
                                 html +=  '</span>'
                     }
-
+             
 
                     html += "&nbsp;" 
 
@@ -2724,6 +2729,10 @@ function standard_json_to_html(_results) {
                                 html +=  '<span class="context" style="font-size:xx-small;">layers</span><span style="color:orange;font-size:small;">(' +   _service_count + ')</span>'
                             html +=  '</a>'
                     } 
+
+
+                // - -  end  - -  not show org for fast render in browser   
+              */
 
 
                   }//if  .hub.arcgis.com means it is a site 
@@ -2754,15 +2763,37 @@ function standard_json_to_html(_results) {
                             html += '\')">' 
                             if (_name){
 
-                                if (_name.includes(" Owner:")){
-                                    html += '<span class="context active-span hover-span" style="font-size:small;">' +  _name  +  '</span>' 
+                                if (_name.includes("Owner:")){
+
+                                    // not show owner, source, accessinfo, 
+                                    html += '<span class="context active-span hover-span" style="font-size:small;">'
+
+                                            // not use
+                                            //html +=  _name.replace("Owner:", "").replace("orgId:", "").replace("Source:", "").replace("AccessInfo:", "")
+                                            // in use
+                                            // remove first occurrence of "Owner:", "orgId:", "Source:", "AccessInfo:" 
+                                            html += _name.replace(/Owner:|orgId:|Source:|AccessInfo:|Access Info:/g, '');
+                                            // remove everything starting from the first occurrence of any of these keywords
+                                            //html += _name.replace(/ (Owner|orgId|Source|AccessInfo|Access Info):.*/, '');
+
+                                    html +=  '</span>' 
+
+
                                 } else {
+
+                                    // normal org name, show
+
                                     // ----- hover-span  -----
                                     html += '<span class="context active-span hover-span" style="font-size:large;">' +  _name  +  '</span>' 
                                     //  --- end  ---  ----- hover-span  -----  
                                 }                         
                             }
                             html += "</a>"
+
+                /* 
+                // not show org for fast render in browser   
+
+
 
 
                             if (_version){
@@ -2806,6 +2837,11 @@ function standard_json_to_html(_results) {
                             }
 
 
+
+                // - -  end  - -  not show org for fast render in browser   
+              */
+
+
                       // portal only              
                       } else {
 
@@ -2817,11 +2853,26 @@ function standard_json_to_html(_results) {
                                     html += '\')">' 
                                     if (_name){
 
-                                          if (_name.includes(" Owner:")){
+                                          if (_name.includes("Owner:")){
 
-                                             html += '<span class="context active-span hover-span" style="font-size:small; color: #C71585;">' +  _name  +  '</span>' 
+                                            // not show owner, source, accessinfo, 
+                                            html += '<span class="context active-span hover-span" style="font-size:small; color: #C71585;">'
+                                            
+                                            // not use
+                                            //html +=  _name.replace("Owner:", "").replace("orgId:", "").replace("Source:", "").replace("AccessInfo:", "")
+                                            // in use
+                                            // remove first occurrence of "Owner:", "orgId:", "Source:", "AccessInfo:" 
+                                            html += _name.replace(/Owner:|orgId:|Source:|AccessInfo:|Access Info:/g, '');
+                                            // remove everything starting from the first occurrence of any of these keywords
+                                            //html += _name.replace(/ (Owner|orgId|Source|AccessInfo|Access Info):.*/, '');
+
+                                            html +=  '</span>' 
+
+                                            
                                                
                                           } else {
+
+                                             // normal org name, show
 
                                                 // ----- hover-span  -----
                                                 html += '<span class="context active-span hover-span" style="font-size:large; color: #C71585;">' +  _name  +  '</span>' 
@@ -2830,6 +2881,12 @@ function standard_json_to_html(_results) {
                                           }
                                         html +=  '</a>' 
                                     }
+
+
+                /* 
+                // not show org for fast render in browser   
+
+
 
                                     if (_version){
                                         html +=  ' <sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
@@ -2870,6 +2927,8 @@ function standard_json_to_html(_results) {
                                     }
                                     
 
+                // - -  end  - -  not show org for fast render in browser   
+              */
 
                             }//if
 
@@ -2886,6 +2945,11 @@ function standard_json_to_html(_results) {
                           html += '<span class="context" style="font-weight: lighter;">' +  _name  +  '</span>'
                         }
 
+              
+                /* 
+                // not show org for fast render in browser   
+
+
                         if (_version){
                             html +=  ' <sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
                         }
@@ -2896,6 +2960,10 @@ function standard_json_to_html(_results) {
                         if (Number(_service_count) > 0){
                             html +=  ' <sup class="context" style="font-size:xx-small;">services(' +   _service_count + ')</sup>'
                         }
+
+                        
+                // - -  end  - -  not show org for fast render in browser   
+                */
 
 
                     html +=  '</span>'  
@@ -2939,7 +3007,7 @@ function standard_json_to_html(_results) {
 
 
             
-}   
+}    
 
  
 

@@ -292,7 +292,7 @@ function show_current(_current_showing) {
     try {
       return new URL(_sample_url).hostname;
     } catch (error) {
-      console.error('Invalid URL:', _sample_url);
+      console.log('Invalid URL:', _sample_url);
       return '';
     }
     

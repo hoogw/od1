@@ -230,38 +230,7 @@ var this_element
               
 
               
-              // get arcgis rest serverice instance name, 
-              _serial_number = get_serial_no_from_url(_url_candidate)
-              _service_number = get_service_no_from_url(_url_candidate)
-              _domain_candidate = get_domain_name_from_url(_url_candidate)
-              _any_instance = get_instance_name_from_url(_url_candidate)
-
-              // online
-              if (_serial_number){
-               // online
-
-                        // 1st priority serial number
-                        _serialNo_domain_name = _serial_number
-
-                        // 2nd priority, services is not default
-                        if ((_service_number !== "services") || (_service_number === "tiles")) {
-                          _serialNo_domain_name = _serial_number + "/" + _service_number
-                        }
-                  
-
-
-                // portal
-              } else {
-                // portal
-
-                        _serialNo_domain_name = _domain_candidate
-                      
-                        if (_any_instance !== "arcgis"){
-                          _serialNo_domain_name = _domain_candidate + "/" + _any_instance
-                        }
-
-                       
-              }
+              _serialNo_domain_name = get_unique_identifier_from_url(_url_candidate)
               
 
               this_element = {

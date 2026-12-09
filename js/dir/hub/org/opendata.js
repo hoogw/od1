@@ -401,17 +401,8 @@ var this_element
               }
               
               
-              
-
 
               _serialNo_domain_name = get_unique_identifier_from_url(_url_candidate)
-              
-             
-              
-              
-
-
-          
               
 
                this_element = {

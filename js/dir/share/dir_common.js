@@ -1652,6 +1652,15 @@ function getSubstringBefore(str, searchValue) {
 
    // return empty string or serial number 
    function get_serial_no_from_url(_sample_url) {
+
+
+    // same serial number but could have different host name, instance name
+    // UnTXoPXBYERF0OH6
+    // https://services.arcgis.com/UnTXoPXBYERF0OH6/arcgis/rest/services
+    // https://tiledimageservices.arcgis.com/UnTXoPXBYERF0OH6/arcgis/rest/services
+    // https://tiles.arcgis.com/tiles/UnTXoPXBYERF0OH6/arcgis/rest/services
+
+
     try {
         const url = new URL(_sample_url);
         const hostname = url.hostname.toLowerCase();
@@ -1719,6 +1728,8 @@ function getSubstringBefore(str, searchValue) {
 function get_unique_identifier_from_url(_sample_url){
 
 
+    var _unique_identifier = ""
+    
               // get arcgis rest serverice instance name, 
               _serial_number = get_serial_no_from_url(_sample_url)
               var _service_number = get_service_no_from_url(_sample_url)
@@ -1730,11 +1741,11 @@ function get_unique_identifier_from_url(_sample_url){
                // online
 
                         // 1st priority serial number
-                        _serialNo_domain_name = _serial_number
+                        _unique_identifier = _serial_number
 
                         // 2nd priority, services is not default
                         if ((_service_number !== "services") || (_service_number === "tiles")) {
-                          _serialNo_domain_name = _serial_number + "/" + _service_number
+                          _unique_identifier = _serial_number + "/" + _service_number
                         }
                   
 
@@ -1743,14 +1754,16 @@ function get_unique_identifier_from_url(_sample_url){
               } else {
                 // portal
 
-                        _serialNo_domain_name = _domain_candidate
+                        _unique_identifier = _domain_candidate
                       
                         if (_any_instance !== "arcgis"){
-                          _serialNo_domain_name = _domain_candidate + "/" + _any_instance
+                          _unique_identifier = _domain_candidate + "/" + _any_instance
                         }
 
                        
               }
+
+              return _unique_identifier
 }
 
 

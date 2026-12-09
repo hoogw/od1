@@ -66,9 +66,7 @@ var _modified
 
 
 var _serial_number
-var _service_number
-var _any_instance
-var _domain_candidate
+
 
 var urlObject
 var start_position
@@ -97,13 +95,11 @@ var this_element
           _source_candidate = ""
           _accessInformation_candidate = ""
 
-          _created = ""
-          _modified = ""
+          _created = 0
+          _modified = 0
           
           _serial_number = ""
-          _service_number = ""
-          _any_instance = ""
-          _domain_candidate = ""
+          
 
           urlObject = ""
 

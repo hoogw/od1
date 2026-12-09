@@ -2683,15 +2683,9 @@ function standard_json_to_html(_results) {
                 var _created = _results[i].created;
                 var _modified = _results[i].modified;
 
-                var _version = _results[i].version
-                var _folder_count = _results[i].folder_count
-                var _service_count = _results[i].service_count
-
+                
                 var _serialNumber
-                var _serviceNumber 
-
-                var _domainName
-                var _instanceName
+                
 
 
                 html += '<li class="space">' 
@@ -2760,11 +2754,7 @@ function standard_json_to_html(_results) {
 
 
                       _serialNumber = get_serial_no_from_url(_url)
-                      _serviceNumber = get_service_no_from_url(_url)
-
-                      _domainName = get_domain_name_from_url(_url)
-                      _instanceName = get_instance_name_from_url(_url)
-
+                      
 
 
                       // online only
@@ -2801,56 +2791,7 @@ function standard_json_to_html(_results) {
                             }
                             html += "</a>"
 
-                /* 
-                // not show org for fast render in browser   
-
-
-
-
-                            if (_version){
-                                html +=  ' <sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
-                            }
-
-                            html +=  ' <sup class="context" style="font-size:xx-small; color: #96a7f7;">online</sup>'
-
-                          
-                             
-                            
-                            
-
-                            
-                            if (window.location.href.includes('arcgis-online.com') || window.location.href.includes('open-data/dir/list')){
-                                        html +=  '<a target="_self" href="' + _url + '">'; 
-                            } else {
-                                        html +=  '<a target="_blank" href="' + _url + '">';  
-                            }  
-                                html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">'
-
-                                     html +=      _serialNumber
-
-                                    if (_serviceNumber !== "services"){
-                                        html += "/" + _serviceNumber
-                                    }
-
-                                html +=  '</span>'
-                            html +=  '</a>' 
-                            
-
-                           
-                            
-                                
-                            if (Number(_folder_count) > 0){   
-                                html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">folders(<span style="color:orange;">' +   _folder_count + '</span>)</sup>'
-                            }
-                            if (Number(_service_count) > 0){
-
-                                html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">services(<span style="color:orange;">' +   _service_count + '</span>)</sup>'
-                            }
-
-
-
-                // - -  end  - -  not show org for fast render in browser   
-              */
+                
 
 
                       // portal only              
@@ -2892,52 +2833,7 @@ function standard_json_to_html(_results) {
                                     }
 
 
-                /* 
-                // not show org for fast render in browser   
-
-
-
-                                    if (_version){
-                                        html +=  ' <sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
-                                    }
-
-                                    html +=  ' <sup class="context" style="font-size:xx-small; color: #C71585;">portal</sup>'
-
-                                  
-                                       
-                                   
-
-                                    if (window.location.href.includes('arcgis-online.com') || window.location.href.includes('open-data/dir/list')){  
-                                        html +=  '<a target="_self" href="' + _url + '">';     
-                                    } else {
-                                        html +=  '<a target="_blank" href="' + _url + '">';  
-                                    }
-                                        html +=  ' <span class="context active-span hover-span" style="font-size:xx-small; color: #C71585;">'
-                                            
-                                                html +=      _domainName 
-
-                                                if (_instanceName !== "arcgis"){
-                                                html += "/" + _instanceName
-                                                }
-
-                                        html +=  '</span>'
-                                    html +=  '</a>' 
-                                    
-                                   
-                                   
-
-                                    
-                                    if (Number(_folder_count) > 0){   
-                                        html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">folders(<span style="color:orange;">' +   _folder_count + '</span>)</sup>'
-                                    }
-                                    if (Number(_service_count) > 0){
-
-                                        html +=  ' <sup class="context" style="font-size:xx-small; color: #6497a7;">services(<span style="color:orange;">' +   _service_count + '</span>)</sup>'
-                                    }
-                                    
-
-                // - -  end  - -  not show org for fast render in browser   
-              */
+               
 
                             }//if
 
@@ -2955,24 +2851,7 @@ function standard_json_to_html(_results) {
                         }
 
               
-                /* 
-                // not show org for fast render in browser   
-
-
-                        if (_version){
-                            html +=  ' <sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
-                        }
-
-                        if (Number(_folder_count) > 0){   
-                          html +=  ' <sup class="context" style="font-size:xx-small;">folders(' +   _folder_count + ')</sup>'
-                        }
-                        if (Number(_service_count) > 0){
-                            html +=  ' <sup class="context" style="font-size:xx-small;">services(' +   _service_count + ')</sup>'
-                        }
-
-                        
-                // - -  end  - -  not show org for fast render in browser   
-                */
+               
 
 
                     html +=  '</span>'  

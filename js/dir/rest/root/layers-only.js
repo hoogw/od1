@@ -105,9 +105,8 @@ folder_structure_flatjson = [
 
 
                                                 _serial_number = get_serial_no_from_url(root_url)
-                                                _service_number = get_service_no_from_url(root_url)
                                                 _domain_candidate = get_domain_name_from_url(root_url)
-                                                _any_instance = get_instance_name_from_url(root_url)
+                                                
 
                                                 if (root_url_organization){
                                                 // org name, 

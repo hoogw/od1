@@ -258,8 +258,6 @@ var _organization_candidate // is one of layer properties,
 var _created
 var _modified
 
-var _serial_number
-
 
 var urlObject
 var start_position

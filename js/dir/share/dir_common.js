@@ -26,6 +26,13 @@
 
 
 
+    
+
+var _serial_number
+var _service_number
+var _domain_candidate
+var _any_instance
+
 
 var localdomain
 
@@ -1732,9 +1739,9 @@ function get_unique_identifier_from_url(_sample_url){
     
               // get arcgis rest serverice instance name, 
               _serial_number = get_serial_no_from_url(_sample_url)
-              var _service_number = get_service_no_from_url(_sample_url)
-              var _domain_candidate = get_domain_name_from_url(_sample_url)
-              var _any_instance = get_instance_name_from_url(_sample_url)
+              _service_number = get_service_no_from_url(_sample_url)
+              _domain_candidate = get_domain_name_from_url(_sample_url)
+              _any_instance = get_instance_name_from_url(_sample_url)
 
                 // online
               if (_serial_number){

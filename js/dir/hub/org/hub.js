@@ -268,8 +268,6 @@ var _modified
 
 
 
-var _serial_number
-
 
 var urlObject
 var start_position

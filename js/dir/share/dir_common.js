@@ -1677,16 +1677,19 @@ function getSubstringBefore(str, searchValue) {
         const hostname = url.hostname.toLowerCase();
         const pathname = url.pathname;
 
-        // 1. ArcGIS tile services
+        // 1. tile services, host map service and image service
         // https://tiles.arcgis.com/tiles/ohAFyIFvXFRGcC67/arcgis/rest/services
-        if (hostname === "tiles.arcgis.com") {
+        // https://tiles-eu1.arcgis.com/Hdvgl9I9pKZFGKSl/arcgis/rest/services
+        // https://tiles-ap1.arcgis.com/RRrtaabkp2DozlwG/arcgis/rest/services
+        if (/^tiles(?:-[a-z0-9]+|\d+)?\.arcgis\.com$/.test(hostname)) {
             const match = pathname.match(/^\/tiles\/([^/]+)/);
             return match ? match[1] : "";
         }
 
-        // 2. ArcGIS Online hosted services
-        // https://services1.arcgis.com/ABC123/arcgis/rest/services
-        // https://services-eu1.arcgis.com/XYZ789/arcgis/rest/services
+        // 2. services, host feature service only, no map service, no image service
+        // https://services9.arcgis.com/wzKVhaUsSXrGQTkt/arcgis/rest/services
+        // https://services-eu1.arcgis.com/1ZyyzJuABrgZq5Yu/arcgis/rest/services
+        // https://services-ap1.arcgis.com/8MGcE4ey9TKgMTsN/arcgis/rest/services
         if (/^services(?:-[a-z0-9]+)?\d*\.arcgis\.com$/.test(hostname)) {
             const match = pathname.match(/^\/([^/]+)/);
             return match ? match[1] : "";

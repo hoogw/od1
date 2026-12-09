@@ -422,7 +422,7 @@ var this_element
                         _serialNo_domain_name = _serial_number
 
                         // 2nd priority, services is not default
-                        if (_service_number !== "services"){
+                        if ((_service_number !== "services") || (_service_number === "tiles")) {
                           _serialNo_domain_name = _serial_number + "/" + _service_number
                         }
                   

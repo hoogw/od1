@@ -18,20 +18,6 @@ var selected_model = "esri" // default model set here
 
 
 
-        /**/
-        //  -  -  - fast render 100    -  -  - 
-        /**/
-          // always show first 100 for fast rendering, pause 2 seconds, then render all behind the scenes, 
-          // so user can see first 100 quickly, then all will show after 2 seconds 
-            var fast_render_count = 100;
-            var pause_duration = 500; // 2 seconds
-        /**/
-        //  -  -  - end  -  -  -  fast render 100   -  -  - 
-        /**/
-
-
-
-
 /**/        
 //  must use bootstrap-5-icon with jstree ,  color name and code see .css ,  https://icons.getbootstrap.com/#install
    
@@ -2712,34 +2698,7 @@ function standard_json_to_html(_results) {
                     }
 
 
-              /* 
-                // not show org for fast render in browser   
               
-              
-                    // no link for org 
-                    if (_org){
-                                html +=  ' <span class="context active-span hover-span" style="font-size:xx-small;">' 
-                                html +=      _org 
-                                html +=  '</span>'
-                    }
-             
-
-                    html += "&nbsp;" 
-
-
-                    // click layer(787) will open new tab, list all layers
-                    if (Number(_service_count) > 0){
-                            html += '<a href="javascript:void(0)" onclick="open_popup_online(\''                    
-                            html +=  _name + '\', \'' +  _url 
-                            html += '\')">' 
-                                // show layer count
-                                html +=  '<span class="context" style="font-size:xx-small;">layers</span><span style="color:orange;font-size:small;">(' +   _service_count + ')</span>'
-                            html +=  '</a>'
-                    } 
-
-
-                // - -  end  - -  not show org for fast render in browser   
-              */
 
 
                   }//if  .hub.arcgis.com means it is a site 

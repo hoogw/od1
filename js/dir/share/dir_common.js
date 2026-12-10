@@ -1743,23 +1743,24 @@ function get_unique_identifier_from_url(_sample_url){
               _domain_candidate = get_domain_name_from_url(_sample_url)
               _any_instance = get_instance_name_from_url(_sample_url)
 
-                // online
+              
               if (_serial_number){
-               // online
+              // arcgis online
 
                         // 1st priority serial number
-                        _unique_identifier = _serial_number
-
-                        // 2nd priority, services is not default
-                        if ((_service_number !== "services") || (_service_number === "tiles")) {
+                        if ((_service_number == "services") || (_service_number == "tiles")) {
+                          // skip these 2 standard, 
+                          // for feature service :  services.arcgis.com/<instance>/arcgis/rest/services/... 
+                          // for map service, image service:  tiles.arcgis.com/tiles/<instance>/arcgis/rest/services/...
+                          _unique_identifier = _serial_number
+                        } else {
+                          // not standard, need add service number, for example:  services9.arcgis.com/<instance>/arcgis/rest/services/...
                           _unique_identifier = _serial_number + "/" + _service_number
                         }
-                  
 
-
-                // portal
+               
               } else {
-                // portal
+              // portal enterprise.
 
                         _unique_identifier = _domain_candidate
                       
@@ -1772,7 +1773,6 @@ function get_unique_identifier_from_url(_sample_url){
 
               return _unique_identifier
 }
-
 
 
 

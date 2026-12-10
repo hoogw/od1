@@ -2653,30 +2653,68 @@ async function get_mapserver_info_html(mapserver_url){
 
 
 // a link version ( json2tree, opendata all share same function only for all.js)
-function standard_json_to_html(_results) {
-      
-  var html = '';
-  html += '<div>';
-  if (_results.length > 0) {
-    html += '<ol>';
-    for (var i = 0; i < _results.length; ++i){
+async function standard_json_to_html(_results) {
 
-         if (_results[i]){
-                var _name = _results[i].name
-                var _org  = _results[i].org
-                var _url = _results[i].url
+
+    var batch_size = 100;
+
+    var total_records = _results.length;
+
+    var current_index = 0;
+
+
+/*
+  The idea:
+  1. Create the <ol> element first.
+  2. Generate 300 <li> elements.
+  3. Append them to the DOM.
+  4. Yield control to the browser.
+  5. Continue with the next 300 rows.
+  6. Repeat until all 50,000 rows are rendered.
+*/
+
+    // Create ol first
+    $('#json-renderer').html('<div><ol id="json-renderer-list"></ol></div>');
+
+    var ol_element = document.getElementById('json-renderer-list');
+
+    while (current_index < total_records) {
+
+        html = '';
+
+        var batch_end = Math.min(
+            current_index + batch_size,
+            total_records
+        );
+
+        // Render current batch
+        for (var i = current_index; i < batch_end; i++) {
+
+            if (_results[i]) {
+
+                
+                // PUT YOUR EXISTING LI GENERATION CODE HERE
+                
+
+                var _name = _results[i].name;
+                var _org = _results[i].org;
+                var _url = _results[i].url;
 
                 var _created = _results[i].created;
                 var _modified = _results[i].modified;
 
-                
-                var _serialNumber
-                
+                var _version = _results[i].version;
+                var _folder_count = _results[i].folder_count;
+                var _service_count = _results[i].service_count;
 
+                var _serialNumber;
 
-                html += '<li class="space">' 
+                // Your existing HTML generation code
+                // Start with:
+                html += '<li class="space">';
 
-                // demo without url, full access have url
+                // ... keep all your existing if/else logic ...
+                   // demo without url, full access have url
                 if (_url){
                 
                   // .hub.arcgis.com means it is a site 
@@ -2698,8 +2736,7 @@ function standard_json_to_html(_results) {
                     }
 
 
-              
-
+             
 
                   }//if  .hub.arcgis.com means it is a site 
 
@@ -2825,32 +2862,79 @@ function standard_json_to_html(_results) {
                     html += '<span class="context" style="font-size:x-small;">' + ' modified: ' + _modified +  '</span>'
                 }
 
+                // End with:
+                html += '</li>';
 
-                html += '</li>';  
-        }
+
+                
+                // -- -  -  end  -- -  - PUT YOUR EXISTING LI GENERATION CODE HERE
+                
+            }
+
+        }//for
+
+
+
+
+
+
+        // Append current batch to DOM
+        ol_element.insertAdjacentHTML('beforeend', html);
+
+        current_index = batch_end;
+
+        /*
+           Why use setTimeout(resolve, 0)?
+           It allows the browser to:
+            - Process user mouse clicks.
+            - Respond to keyboard events.
+            - Update the screen.
+            - Process other pending browser tasks.
+            - Continue rendering your next batch afterward.
+            Your JavaScript no longer monopolizes the main thread for all 50,000 records.
         
-    }// for
-    html += '</ol>';
-  } 
-  html +='</div>'
-   $('#json-renderer').html(html);
+        */
+        // Yield control to browser
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+    }
 
 
-   
-  // ----- hover-span  ----- 
-    $(".active-span").on("click", function() {
 
-        //remove all previous geojson
-        $(".active-span").removeClass("hover-span-clicked");
-        $(".active-span").addClass("hover-span"); 
-        // first clean all previously clicked effect on other item
-        
+
     
-        // apply clicked effect on this clicked item
-        $(this).addClass("hover-span-clicked");
-        $(this).removeClass("hover-span");
-    });
-  //  --- end  ---  ----- hover-span  ----- 
+    // ----- hover-span  ----- 
+
+    /*
+
+      // This attaches individual click handlers to potentially thousands of elements.
+      $(".active-span").on("click", function() {
+
+          //remove all previous geojson
+          $(".active-span").removeClass("hover-span-clicked");
+          $(".active-span").addClass("hover-span"); 
+          // first clean all previously clicked effect on other item
+          
+      
+          // apply clicked effect on this clicked item
+          $(this).addClass("hover-span-clicked");
+          $(this).removeClass("hover-span");
+      });
+      */
+
+      // Instead, use event delegation:This attaches only one event handler to the parent container, regardless of whether you have 100 or 50,000 elements.
+      $('#json-renderer').on('click', '.active-span', function() {
+
+          $(".active-span").removeClass("hover-span-clicked");
+          $(".active-span").addClass("hover-span");
+
+          $(this).addClass("hover-span-clicked");
+          $(this).removeClass("hover-span");
+
+      });
+
+
+    //  --- end  ---  ----- hover-span  ----- 
 
 
             

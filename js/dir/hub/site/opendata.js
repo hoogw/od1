@@ -193,8 +193,6 @@ var _url_candidate // is one of layer properties
 var _orgId_candidate // is one of layer properties
 var _owner_candidate // is one of layer properties
 var _source_candidate // is one of layer properties, 
-var _accessInformation_candidate // is one of layer properties,
-
 
 
 var _title_candidate
@@ -231,7 +229,7 @@ var this_element
           _owner_candidate = ""
           _orgId_candidate = ""
           _source_candidate = ""
-          _accessInformation_candidate = ""
+          
 
           _created = 0
           _modified = 0
@@ -322,9 +320,7 @@ var this_element
                   _name_candidate += " Source: " + _source_candidate
                 }
                 
-                if (_accessInformation_candidate){
-                  _name_candidate += " AccessInfo: " + _accessInformation_candidate
-                }
+              
 
 
                 if (_orgId_candidate){

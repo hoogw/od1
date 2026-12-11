@@ -368,9 +368,7 @@ var this_element
                 }
 
                 
-                if (_accessInformation_candidate){
-                  _name_candidate += " AccessInfo: " + _accessInformation_candidate
-                }
+                
 
                 if (_orgId_candidate){
 

@@ -15,6 +15,9 @@ var selected_model = "esri" // default model set here
 
 
 
+//   -  -  - show details  -  -  -
+var show_details = "nothing" // folder_count, service_count, version, layer_count, org, url, name
+      
 
 
 
@@ -2604,6 +2607,13 @@ async function get_mapserver_info_html(mapserver_url){
                     }
                   }
 
+
+
+
+                  
+        var a_tag_href_target = "_blank" 
+        // default, but if run in arcgis online, then change to _self, so user can click link to open in same tab, instead of new tab.
+
                   function init_ui_event_handler(){
                         
                     /**/
@@ -2626,6 +2636,58 @@ async function get_mapserver_info_html(mapserver_url){
 
 
 
+
+         
+
+
+            
+    /**/
+    //   -  -  - show details  -  -  - 
+    /**/
+
+            // utility
+            if (window.location.href.includes('arcgis-online.com') || window.location.href.includes('open-data/dir/list')){
+            a_tag_href_target = "_self"
+            } else {
+            a_tag_href_target = "_blank"
+            }
+         
+
+            // first time , one time only, when page load, get url parameter, and set radio button checked
+              show_details = urlParams.get('show_details') || 'nothing';
+              if (show_details){
+                var radio = document.querySelector(
+                    `input[name="show-details"][value="${show_details}"]`
+                );
+                if (radio) {
+                    radio.checked = true;
+                }
+              }
+
+              // when user click radio button, change style, and update url parameter, but not refresh page
+              document.querySelectorAll('input[name="show-details"]').forEach(function(radio) {
+                  radio.addEventListener('change', function(event) {
+
+                    // will refresh page, not good, 
+                    // window.location.href = '?style=' + encodeURIComponent(this.value);
+                    
+                    show_details = this.value;
+                    event.preventDefault();
+                    var url___ = new URL(window.location.href);
+                    url___.searchParams.set('show_details', this.value);
+                    history.pushState({}, '', url___);
+
+
+                    // re-render html
+                    show_current(input_current)
+                    filter_result_by_filter_by()
+
+                  });
+              });
+
+    /**/
+    //    -  -  - end  -  -  - show details  -  -  - 
+    /**/
 
 
 
@@ -2713,6 +2775,12 @@ async function standard_json_to_html(_results) {
                 // Start with:
                 html += '<li class="space">';
 
+
+
+                
+
+
+
                 // ... keep all your existing if/else logic ...
                    // demo without url, full access have url
                 if (_url){
@@ -2736,6 +2804,60 @@ async function standard_json_to_html(_results) {
                     }
 
 
+               
+                /**/
+                //   -  -  - show details  -  -  - 
+                /**/
+  
+                html += "&nbsp;"
+                  
+                switch (show_details) {
+
+                   case "url":
+                                  // link for url 
+                                  if (_url){
+                                              html +=  '<a target="' + a_tag_href_target + '" href="' + _url + '" class="context active-span hover-span" style="font-size:xx-small;color:#7FFF00;">' 
+                                              html +=      _url 
+                                              html +=  '</a>'
+                                  }
+                          
+                          break;
+
+                      case "org":
+                                  // no link for org 
+                                  if (_org){
+                                              html +=  '<span class="context active-span hover-span" style="font-size:xx-small;">' 
+                                              html +=      _org 
+                                              html +=  '</span>'
+                                  }
+                          
+                          break;
+
+                      case "layer_count":
+                                          // click layer(787) will open new tab, list all layers
+                                          if (Number(_service_count) > 0){
+                                                  html += '<a target="' + a_tag_href_target + '" href="javascript:void(0)" onclick="open_popup_online(\''                    
+                                                  html +=  _name + '\', \'' +  _url 
+                                                  html += '\')">' 
+                                                      // show layer count
+                                                      html +=  '<span style="color:orange;font-size:small;">' +   _service_count + '</span>'
+                                                  html +=  '</a>'
+                                          } 
+
+                          break;
+
+                   
+
+                      default:
+                          // nothing to show
+                          break;
+                  }
+              
+
+                /**/
+                //    -  -  - end  -  -  - show details  -  -  - 
+                /**/  
+              
              
 
                   }//if  .hub.arcgis.com means it is a site 
@@ -2788,9 +2910,73 @@ async function standard_json_to_html(_results) {
                             html += "</a>"
 
                 
+  
+                /**/
+                //   -  -  - show details  -  -  - 
+                /**/
+  
+                html += "&nbsp;"
+                  
+                switch (show_details) {
+
+                   case "url":  // link for url 
+                                 
+                                  if (_url){
+                                              html +=  '<a target="' + a_tag_href_target + '" href="' + _url + '" class="context active-span hover-span" style="font-size:xx-small;color:#7FFF00;">' 
+                                              html +=      _url 
+                                              html +=  '</a>'
+                                  }
+                          
+                          break;
+
+                      case "org":
+                                  
+                                  if (_org){
+                                              html +=  '<span class="context active-span hover-span" style="font-size:xx-small;">' 
+                                              html +=      _org 
+                                              html +=  '</span>'
+                                  }
+                          
+                          break;
+
+                      case "service_count":
+                            if (Number(_service_count) > 0){
+                                html +=  '<span style="font-size:small;">' +   _service_count + '</span>'
+                            }
+                          break;
+
+                   case "folder_count":
+                            if (Number(_folder_count) > 0){
+                                html +=  '<span style="font-size:small;">' +   _folder_count + '</span>'
+                            }
+                          break;
 
 
-                      // portal only              
+                    case "version":
+                                 
+                                  if (_version){
+                                    html +=  '<sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
+                                  }
+                                  html += "&nbsp;"
+                                  html +=  '<sup class="context" style="font-size:xx-small;">Arcgis Online</sup>'
+                          
+                          break;
+
+
+                      default:
+                          // nothing to show
+                          break;
+                  }
+              
+
+                /**/
+                //    -  -  - end  -  -  - show details  -  -  - 
+                /**/  
+
+
+
+
+                      // enterprise portal only              
                       } else {
 
                                     // for custom domain, without 16 serial number, use a tag
@@ -2830,6 +3016,69 @@ async function standard_json_to_html(_results) {
 
 
                
+                /**/
+                //   -  -  - show details  -  -  - 
+                /**/
+  
+                html += "&nbsp;"
+                  
+                switch (show_details) {
+
+                   case "url":  // link for url 
+                                 
+                                  if (_url){
+                                              html +=  '<a target="' + a_tag_href_target + '" href="' + _url + '" class="context active-span hover-span" style="font-size:xx-small;color:#7FFF00;">' 
+                                              html +=      _url 
+                                              html +=  '</a>'
+                                  }
+                          
+                          break;
+
+                      case "org":
+                                  
+                                  if (_org){
+                                              html +=  '<span class="context active-span hover-span" style="font-size:xx-small;">' 
+                                              html +=      _org 
+                                              html +=  '</span>'
+                                  }
+                          
+                          break;
+
+                      case "service_count":
+                            if (Number(_service_count) > 0){
+                                html +=  '<span style="font-size:small;">' +   _service_count + '</span>'
+                            }
+                          break;
+
+                   case "folder_count":
+                            if (Number(_folder_count) > 0){
+                                html +=  '<span style="font-size:small;">' +   _folder_count + '</span>'
+                            }
+                          break;
+
+
+                    case "version":
+                                 
+                                  if (_version){
+                                    html +=  '<sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
+                                  }
+                                  html += "&nbsp;"
+                                  html +=  '<sup class="context" style="font-size:xx-small;">Enterprise Portal</sup>'
+                          
+                          break;
+
+
+                      default:
+                          // nothing to show
+                          break;
+                  }
+              
+
+                /**/
+                //    -  -  - end  -  -  - show details  -  -  - 
+                /**/  
+
+
 
                             }//if
 
@@ -2845,6 +3094,55 @@ async function standard_json_to_html(_results) {
                         if (_name){
                           html += '<span class="context" style="font-weight: lighter;">' +  _name  +  '</span>'
                         }
+
+
+
+
+ /**/
+                //   -  -  - show details  -  -  - 
+                /**/
+  
+                html += "&nbsp;"
+                  
+                switch (show_details) {
+
+
+                     
+
+                      case "service_count":
+                            if (Number(_service_count) > 0){
+                                html +=  '<span style="font-size:small;">' +   _service_count + '</span>'
+                            }
+                          break;
+
+                   case "folder_count":
+                            if (Number(_folder_count) > 0){
+                                html +=  '<span style="font-size:small;">' +   _folder_count + '</span>'
+                            }
+                          break;
+
+
+                    case "version":
+                                 
+                                  if (_version){
+                                    html +=  '<sup class="context" style="font-size:xx-small;">v' +   _version + '</sup>' 
+                                  }
+                                  html += "&nbsp;"
+                                  html +=  '<sup class="context" style="font-size:xx-small;">Enterprise Portal</sup>'
+                          
+                          break;
+
+
+                      default:
+                          // nothing to show
+                          break;
+                  }
+              
+
+                /**/
+                //    -  -  - end  -  -  - show details  -  -  - 
+                /**/ 
+
 
               
                
@@ -2938,7 +3236,7 @@ async function standard_json_to_html(_results) {
 
 
             
-}     
+}
 
  
 

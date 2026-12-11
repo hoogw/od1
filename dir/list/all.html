@@ -31,6 +31,44 @@
       <button id='download_csv_button' hidden>
               Download standard.csv
       </button> 
+
+      
+
+<br>
+
+        <fieldset style="width: fit-content; font-size: xx-small;">
+            <legend style="text-align: center;">Show Details</legend>
+            <label>
+                <input type="radio" name="show-details" value="nothing">
+                nothing
+            </label>
+            <label>
+                <input type="radio" name="show-details" value="url">
+                REST api root endpoint url
+            </label>
+             <label>
+                <input type="radio" name="show-details" value="org">
+                unique identifier ( user ID, organization ID, domain, etc. )
+            </label>
+            <label>
+                <input type="radio" name="show-details" value="service_count">
+                service count
+            </label>
+            <label>
+                <input type="radio" name="show-details" value="folder_count">
+                folder count
+            </label>
+            <label>
+                <input type="radio" name="show-details" value="version">
+                version
+            </label>
+            <label>
+                <input type="radio" name="show-details" value="layer_count">
+                layer count
+            </label>
+         </fieldset>
+
+         
  
       <div id="json-renderer" style="margin: 18px;"></div>
         
